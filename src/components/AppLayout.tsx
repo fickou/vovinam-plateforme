@@ -8,6 +8,7 @@ import type { Role, User } from '../types';
 const links: { to: string; label: string; area?: Area }[] = [
   { to: '/app', label: 'Tableau de bord' },
   { to: '/app/membres', label: 'Membres', area: 'club' },
+  { to: '/app/site', label: 'Site public', area: 'site' },
   { to: '/app/design', label: 'Design system' },
 ];
 const roles: Role[] = ['super_admin', 'admin', 'treasurer', 'coach', 'member'];

@@ -1,5 +1,6 @@
 import type { Member, Role, User } from '../../types';
 import type { Services } from '../contracts';
+import { createMockSite } from './site';
 
 export type Scenario = 'normal' | 'empty' | 'loading' | 'error';
 
@@ -64,5 +65,6 @@ export function createMockServices(scenario: () => Scenario, delay = 300): Servi
       switchRole: async (next) => { save(next); return user(next); },
     },
     members: { list: () => list(members) },
+    site: createMockSite(scenario, delay),
   };
 }
