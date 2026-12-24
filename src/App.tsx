@@ -3,7 +3,11 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { access } from './auth/permissions';
 import { AppLayout } from './components/AppLayout';
 import { Login } from './pages/Login';
+import { Board } from './pages/Board';
 import { Members } from './pages/Members';
+import { MySpace } from './pages/MySpace';
+import { Profile } from './pages/Profile';
+import { Seasons } from './pages/Seasons';
 import { RequestAccess } from './pages/RequestAccess';
 import { SetPassword } from './pages/SetPassword';
 import { Dashboard, Design, Missing } from './pages/Simple';
@@ -25,8 +29,16 @@ export function App() {
         <Route path="/demande-acces" element={<RequestAccess />} />
         <Route path="/definir-mot-de-passe" element={<SetPassword />} />
         <Route path="/app" element={user ? <AppLayout user={user} onUser={setUser} /> : <Navigate to="/connexion" replace />}>
-          <Route index element={<Dashboard />} />
-          <Route path="membres" element={user && access(user.role, 'club') !== 'none' ? <Members /> : <Navigate to="/app" replace />} />
+          <Route index element={user?.role === 'member' ? <Navigate to="/app/mon-espace" replace /> : <Dashboard />} />
+          {user && access(user.role, 'club') !== 'none' && (
+            <>
+              <Route path="membres" element={<Members role={user.role} />} />
+              <Route path="saisons" element={<Seasons role={user.role} />} />
+              <Route path="bureau" element={<Board role={user.role} />} />
+            </>
+          )}
+          {user && <Route path="mon-espace" element={<MySpace />} />}
+          {user && <Route path="profil" element={<Profile role={user.role} />} />}
           <Route path="site" element={user && access(user.role, 'site') === 'write' ? <SiteAdmin /> : <Navigate to="/app" replace />} />
           <Route path="design" element={<Design />} />
         </Route>

@@ -1,5 +1,6 @@
 import type { SiteService } from './site.types';
-import type { AccessRequest, Member, Role, User } from '../types';
+import type { BoardService, MeService, MemberService, SeasonService } from './club.types';
+import type { AccessRequest, Role, User } from '../types';
 
 /** Contrats communs aux données fictives et, plus tard, à Supabase. */
 export interface AuthService {
@@ -11,8 +12,4 @@ export interface AuthService {
   switchRole(role: Role): Promise<User>; // mode mock uniquement
 }
 
-export interface MemberService {
-  list(): Promise<Member[]>;
-}
-
-export interface Services { auth: AuthService; members: MemberService; site: SiteService }
+export interface Services { auth: AuthService; members: MemberService; seasons: SeasonService; board: BoardService; me: MeService; site: SiteService }

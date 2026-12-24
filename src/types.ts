@@ -5,6 +5,7 @@ export interface User { id: string; firstName: string; lastName: string; role: R
 export interface Member {
   id: string; memberNumber: string; firstName: string; lastName: string;
   grade: string; status: 'active' | 'new' | 'suspended' | 'former';
+  phone: string; guardianPhone: string; email: string; birthDate: string; joinedOn: string;
 }
 
 export interface ServiceError { code: string; message: string }

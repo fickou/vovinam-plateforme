@@ -1,5 +1,6 @@
-import type { Member, Role, User } from '../../types';
+import type { Role, User } from '../../types';
 import type { Services } from '../contracts';
+import { createMockClub } from './club';
 import { createMockSite } from './site';
 
 export type Scenario = 'normal' | 'empty' | 'loading' | 'error';
@@ -8,12 +9,6 @@ const names: Record<Role, [string, string]> = {
   super_admin: ['Sira', 'Ba'], admin: ['Moussa', 'Sow'], treasurer: ['Awa', 'Diop'],
   coach: ['Fatou', 'Ndiaye'], member: ['Pape', 'Mbaye'],
 };
-
-const members: Member[] = [
-  { id: '1', memberNumber: '20260001', firstName: 'Awa', lastName: 'Diop', grade: 'Bleue', status: 'active' },
-  { id: '2', memberNumber: '20260002', firstName: 'Moussa', lastName: 'Sow', grade: 'Jaune', status: 'active' },
-  { id: '3', memberNumber: '20260003', firstName: 'Fatou', lastName: 'Ndiaye', grade: 'Bleue', status: 'new' },
-];
 
 export const DEMO_PASSWORD = 'demo1234';
 
@@ -33,14 +28,6 @@ export function createMockServices(scenario: () => Scenario, delay = 300): Servi
   };
   const user = (r: Role): User => ({ id: r, firstName: names[r][0], lastName: names[r][1], role: r });
   const wait = () => new Promise<void>((r) => setTimeout(r, delay));
-
-  async function list<T>(data: T[]): Promise<T[]> {
-    const s = scenario();
-    if (s === 'loading') return new Promise<T[]>(() => {});
-    await wait();
-    if (s === 'error') throw { code: 'mock_error', message: 'Erreur simulée' };
-    return s === 'empty' ? [] : structuredClone(data);
-  }
 
   return {
     auth: {
@@ -64,7 +51,7 @@ export function createMockServices(scenario: () => Scenario, delay = 300): Servi
       setPassword: async () => { await wait(); },
       switchRole: async (next) => { save(next); return user(next); },
     },
-    members: { list: () => list(members) },
+    ...createMockClub(scenario, delay, () => (role ? user(role) : null)),
     site: createMockSite(scenario, delay),
   };
 }
