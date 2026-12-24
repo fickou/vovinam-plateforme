@@ -1,6 +1,7 @@
 import type { Role, User } from '../../types';
 import type { Services } from '../contracts';
 import { createMockClub } from './club';
+import { createMockFinance } from './finance';
 import { createMockSite } from './site';
 
 export type Scenario = 'normal' | 'empty' | 'loading' | 'error';
@@ -29,7 +30,22 @@ export function createMockServices(scenario: () => Scenario, delay = 300): Servi
   const user = (r: Role): User => ({ id: r, firstName: names[r][0], lastName: names[r][1], role: r });
   const wait = () => new Promise<void>((r) => setTimeout(r, delay));
 
+  const club = createMockClub(scenario, delay, () => (role ? user(role) : null));
+  const finance = createMockFinance(scenario, delay);
+  const rule = (message: string) => { throw { code: 'rule', message }; };
+
   return {
+    payments: finance.payments, operations: finance.operations, cotisations: finance.cotisations, reminders: finance.reminders,
+    members: { ...club.members, remove: async (id) => { if (finance.hasMember(id)) rule('Ce membre a des paiements : passez-le au statut « Ancien ».'); await club.members.remove(id); } },
+    seasons: { ...club.seasons, remove: async (id) => { if (finance.hasSeason(id)) rule('Cette saison a des écritures.'); await club.seasons.remove(id); } },
+    board: club.board,
+    me: {
+      ...club.me,
+      space: async () => {
+        const data = await club.me.space();
+        return { ...data, payments: data.member && data.season ? finance.paymentsFor(data.member.id, data.season.id) : [] };
+      },
+    },
     auth: {
       currentUser: async () => (role ? user(role) : null),
       signIn: async (email, password) => {
@@ -51,7 +67,6 @@ export function createMockServices(scenario: () => Scenario, delay = 300): Servi
       setPassword: async () => { await wait(); },
       switchRole: async (next) => { save(next); return user(next); },
     },
-    ...createMockClub(scenario, delay, () => (role ? user(role) : null)),
     site: createMockSite(scenario, delay),
   };
 }

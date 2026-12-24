@@ -1,10 +1,9 @@
 import { Badge, Button, Card, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
 import { services } from '../services';
-import { money, seasonMonths } from './format';
+import { money, monthNames, seasonMonths } from './format';
 
 const fetchSpace = () => services.me.space();
-const monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
 
 export function MySpace() {
   const { data, error, reload } = useLoad(fetchSpace);

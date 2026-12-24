@@ -3,7 +3,12 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { access } from './auth/permissions';
 import { AppLayout } from './components/AppLayout';
 import { Login } from './pages/Login';
+import { Balance } from './pages/Balance';
 import { Board } from './pages/Board';
+import { Cotisations } from './pages/Cotisations';
+import { Expenses } from './pages/Expenses';
+import { Payments } from './pages/Payments';
+import { Reminders } from './pages/Reminders';
 import { Members } from './pages/Members';
 import { MySpace } from './pages/MySpace';
 import { Profile } from './pages/Profile';
@@ -35,6 +40,15 @@ export function App() {
               <Route path="membres" element={<Members role={user.role} />} />
               <Route path="saisons" element={<Seasons role={user.role} />} />
               <Route path="bureau" element={<Board role={user.role} />} />
+            </>
+          )}
+          {user && access(user.role, 'finance') !== 'none' && (
+            <>
+              <Route path="paiements" element={<Payments role={user.role} />} />
+              <Route path="cotisations" element={<Cotisations role={user.role} />} />
+              <Route path="depenses" element={<Expenses role={user.role} />} />
+              <Route path="bilan" element={<Balance />} />
+              <Route path="relances" element={<Reminders role={user.role} />} />
             </>
           )}
           {user && <Route path="mon-espace" element={<MySpace />} />}

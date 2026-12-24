@@ -84,11 +84,7 @@ export function createMockClub(scenario: () => Scenario, delay: number, user: ()
       const active = seasons.find((s) => s.active) ?? null;
       return read({
         member, season: active,
-        payments: member ? [
-          { id: 'p1', type: 'registration' as const, amount: 2000, status: 'validated' as const },
-          { id: 'p2', type: 'monthly' as const, month: 12, amount: 1000, status: 'validated' as const },
-          { id: 'p3', type: 'monthly' as const, month: 1, amount: 1000, status: 'pending' as const },
-        ] : [],
+        payments: [],
       }, { member: null, season: active, payments: [] });
     },
   };
