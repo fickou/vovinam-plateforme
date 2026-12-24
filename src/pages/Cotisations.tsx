@@ -5,6 +5,7 @@ import { Button, Card, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
 import { services } from '../services';
 import type { Role } from '../types';
+import { exportListPng } from './exportPng';
 import { date, money, today } from './format';
 
 const fetchAll = async () => {
@@ -57,6 +58,12 @@ export function Cotisations({ role }: { role: Role }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-bold">Cotisations</h1>
         <div className="flex gap-2 print:hidden">
+          {list && (
+            <Button variant="outline" onClick={() => exportListPng(list.title,
+              [...entries.map((e): [string, number] => [`${e.lastName} ${e.firstName} · ${e.club}`, e.amount]),
+                ...expenses.map((e): [string, number] => [`Dépense · ${e.description}`, -e.amount])],
+              [['Total collecté', collected], ['Total dépensé', spent], ['Solde', collected - spent]])}>Exporter en PNG</Button>
+          )}
           <Button variant="outline" onClick={() => window.print()}>Imprimer</Button>
           {canWrite && <Button onClick={() => setDialog('list')}>Nouvelle liste</Button>}
         </div>

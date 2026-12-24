@@ -17,6 +17,7 @@ export interface PaymentService {
   list(): Promise<Payment[]>;
   add(payments: New<Payment>[]): Promise<void>;
   setStatus(id: string, status: Payment['status']): Promise<void>;
+  update(id: string, patch: Pick<Payment, 'amount' | 'method' | 'date' | 'notes'>): Promise<void>;
   remove(id: string): Promise<void>;
 }
 export interface OperationService { list(): Promise<Operation[]>; add(op: New<Operation>): Promise<void>; remove(id: string): Promise<void> }

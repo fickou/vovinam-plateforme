@@ -36,6 +36,7 @@ export function createMockFinance(scenario: () => Scenario, delay: number) {
       payments = [...incoming.map((p) => ({ ...p, id: id() })), ...payments];
     },
     setStatus: async (pid, status) => { payments = payments.map((p) => (p.id === pid ? { ...p, status } : p)); },
+    update: async (pid, patch) => { payments = payments.map((p) => (p.id === pid ? { ...p, ...patch } : p)); },
     remove: async (pid) => { payments = payments.filter((p) => p.id !== pid); },
   };
   const operationService: OperationService = {
