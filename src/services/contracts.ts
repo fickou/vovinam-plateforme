@@ -1,3 +1,4 @@
+import type { SiteService } from './site.types';
 import type { AccessRequest, Member, Role, User } from '../types';
 
 /** Contrats communs aux données fictives et, plus tard, à Supabase. */
@@ -14,4 +15,4 @@ export interface MemberService {
   list(): Promise<Member[]>;
 }
 
-export interface Services { auth: AuthService; members: MemberService }
+export interface Services { auth: AuthService; members: MemberService; site: SiteService }
