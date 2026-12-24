@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button, StateView } from '../components/ui';
 import { services } from '../services';
 import { categories, type Category, type Photo, type SiteContent } from '../services/site.types';
 import { safeUrl } from './safeUrl';
 
+// formes de la maquette : arche, rectangle, cercle
+const shapes = [
+  'aspect-[3/4] rounded-t-full rounded-b-xl bg-secondary-subtle', 'aspect-[4/3] rounded-xl bg-vitrine-sand',
+  'aspect-square rounded-xl bg-brand-subtle', 'aspect-[4/3] rounded-xl bg-pending-subtle',
+  'aspect-square rounded-full bg-vitrine-tint', 'aspect-[3/4] rounded-t-full rounded-b-xl bg-vitrine-sand',
+];
 const sections = [['apropos', 'À propos'], ['philosophie', 'Philosophie'], ['horaires', 'Horaires'], ['galerie', 'Galerie'], ['contact', 'Contact']];
 const wrap = 'mx-auto max-w-6xl px-5 py-16';
 const title = 'font-display text-4xl font-light md:text-5xl';
@@ -39,7 +46,7 @@ export function Vitrine() {
           <button type="button" className="md:hidden" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu</button>
           <nav className={`${menu ? 'flex' : 'hidden'} w-full flex-col gap-3 text-sm md:flex md:w-auto md:flex-row md:items-center md:gap-6`}>
             {sections.map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>{label}</a>)}
-            <a href="/connexion" className="rounded-md bg-brand px-4 py-2 font-semibold text-white">Espace Membre</a>
+            <Link to="/connexion" className="rounded-md bg-brand px-4 py-2 font-semibold text-white">Espace Membre</Link>
           </nav>
         </div>
       </header>
@@ -119,11 +126,11 @@ export function Vitrine() {
           ))}
         </div>
         {shown.length === 0 ? <StateView title="Aucune photo pour le moment." /> : (
-          <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-            {shown.slice(0, count).map((p) => (
-              <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-vitrine-tint">
+          <ul className="gap-4 sm:columns-2 md:columns-3">
+            {shown.slice(0, count).map((p, i) => (
+              <li key={p.id} className={`relative mb-4 break-inside-avoid overflow-hidden ${shapes[i % shapes.length]}`}>
                 {p.image && <img src={p.image} alt={p.title} className="h-full w-full object-cover" />}
-                <span className="absolute bottom-3 left-3 rounded-full bg-raised px-3 py-1 text-xs">{p.title}</span>
+                <span className="absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-raised px-3 py-1 text-xs">{p.title}</span>
               </li>
             ))}
           </ul>

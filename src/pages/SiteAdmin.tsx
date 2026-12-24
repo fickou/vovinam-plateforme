@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Card, StateView } from '../components/ui';
 import { services } from '../services';
+import { readImage } from './readImage';
 import { categories, type Category, type ClubEvent, type Photo, type SiteContent } from '../services/site.types';
 
 type Key = keyof SiteContent;
@@ -29,7 +30,8 @@ function Editor({ value, name, onChange }: { value: unknown; name: string; onCha
       </label>
     );
   }
-  const entries = Object.entries(value as object);
+  // l'image d'accueil a son propre champ de téléversement
+  const entries = Object.entries(value as object).filter(([key]) => key !== 'image');
   const list = Array.isArray(value);
   return (
     <fieldset className="space-y-3 rounded-lg border border-line p-3">
@@ -44,13 +46,6 @@ function Editor({ value, name, onChange }: { value: unknown; name: string; onCha
   );
 }
 
-const readFile = (file: File) => new Promise<string>((resolve, reject) => {
-  const reader = new FileReader();
-  reader.onload = () => resolve(String(reader.result));
-  reader.onerror = () => reject(reader.error);
-  reader.readAsDataURL(file);
-});
-
 function Gallery() {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [error, setError] = useState('');
@@ -62,9 +57,12 @@ function Gallery() {
     const form = e.currentTarget;
     const data = new FormData(form);
     const file = data.get('file') as File;
-    if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 2_000_000) return setError('Choisissez une image JPG ou PNG de 2 Mo maximum.');
     setError('');
-    await services.site.addPhoto({ title: String(data.get('title')), category: data.get('category') as Category, image: await readFile(file) });
+    try {
+      await services.site.addPhoto({ title: String(data.get('title')), category: data.get('category') as Category, image: await readImage(file) });
+    } catch (err) {
+      return setError((err as Error).message);
+    }
     form.reset();
     load();
   }
@@ -103,7 +101,14 @@ function Events() {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
-    await services.site.addEvent({ title: String(data.get('title')), date: String(data.get('date')), description: String(data.get('description')), images: [] });
+    setError('');
+    try {
+      const files = (data.getAll('images') as File[]).filter((f) => f.size > 0);
+      const images = await Promise.all(files.map(readImage));
+      await services.site.addEvent({ title: String(data.get('title')), date: String(data.get('date')), description: String(data.get('description')), images });
+    } catch (err) {
+      return setError((err as Error).message);
+    }
     form.reset();
     load();
   }
@@ -117,13 +122,19 @@ function Events() {
           <input className={input} name="title" placeholder="Titre de l’événement" aria-label="Titre" required />
           <input className={input} name="date" type="date" aria-label="Date" required />
           <textarea className={input} name="description" placeholder="Description" aria-label="Description" />
+          <input className={input} type="file" name="images" accept="image/png,image/jpeg" multiple aria-label="Images de l’événement" />
           <Button type="submit">Créer l’événement</Button>
         </form>
       </Card>
       {events.map((ev) => (
         <Card key={ev.id}>
           <div className="flex items-center justify-between gap-3">
-            <p>{ev.title} <span className="text-xs text-ink-muted">· {ev.date.split('-').reverse().join('/')}</span></p>
+            <div>
+              <p>{ev.title} <span className="text-xs text-ink-muted">· {ev.date.split('-').reverse().join('/')}</span></p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {ev.images.map((src, i) => <img key={i} src={src} alt="" className="h-12 w-12 rounded-sm object-cover" />)}
+              </div>
+            </div>
             <Button variant="outline" onClick={async () => { if (window.confirm(`Supprimer « ${ev.title} » ?`)) { await services.site.removeEvent(ev.id); load(); } }}>Supprimer</Button>
           </div>
         </Card>
@@ -166,6 +177,26 @@ export function SiteAdmin() {
       <div className="flex flex-wrap gap-2">
         {tabs.map((t) => <Button key={t.name} variant={t.name === tab.name ? 'primary' : 'outline'} onClick={() => { setTab(t); setSaved(false); }}>{t.name}</Button>)}
       </div>
+      {tab.name === 'Hero' && (
+        <Card>
+          <label className="block text-sm font-semibold">Image d’accueil
+            <input className={`${input} mt-1 font-normal`} type="file" accept="image/png,image/jpeg"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setError('');
+                try {
+                  const image = await readImage(file);
+                  setSaved(false);
+                  setContent((c) => c && { ...c, hero: { ...c.hero, image } });
+                } catch (err) {
+                  setError((err as Error).message);
+                }
+              }} />
+          </label>
+          <img src={content.hero.image || '/logo.png'} alt="Aperçu" className="mt-3 h-32 object-contain" />
+        </Card>
+      )}
       {tab.name === 'Galerie' && <Gallery />}
       {tab.name === 'Événements' && <Events />}
       {tab.keys.map((key) => (
