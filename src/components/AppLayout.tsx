@@ -8,6 +8,10 @@ import type { Role, User } from '../types';
 const links: { to: string; label: string; area?: Area }[] = [
   { to: '/app', label: 'Tableau de bord' },
   { to: '/app/membres', label: 'Membres', area: 'club' },
+  { to: '/app/saisons', label: 'Saisons', area: 'club' },
+  { to: '/app/bureau', label: 'Bureau', area: 'club' },
+  { to: '/app/mon-espace', label: 'Mon Espace' },
+  { to: '/app/profil', label: 'Mon Profil' },
   { to: '/app/site', label: 'Site public', area: 'site' },
   { to: '/app/design', label: 'Design system' },
 ];
@@ -21,7 +25,7 @@ export function AppLayout({ user, onUser }: { user: User; onUser: (u: User | nul
 
   return (
     <div className="min-h-screen bg-app text-ink md:flex">
-      <aside className="bg-sidebar p-4 text-white md:min-h-screen md:w-60">
+      <aside className="print:hidden bg-sidebar p-4 text-white md:min-h-screen md:w-60">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2 font-display text-xl">
             <img src="/logo.png" alt="" width={40} height={40} />
@@ -39,7 +43,7 @@ export function AppLayout({ user, onUser }: { user: User; onUser: (u: User | nul
         </nav>
       </aside>
       <div className="flex-1">
-        <div className="flex flex-wrap items-center gap-3 border-b border-line bg-sunken px-4 py-2 text-xs">
+        <div className="print:hidden flex flex-wrap items-center gap-3 border-b border-line bg-sunken px-4 py-2 text-xs">
           <strong>Données fictives</strong>
           <label>Rôle{' '}
             <select className="rounded-sm border border-line-strong p-1" value={user.role}
