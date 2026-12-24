@@ -1,0 +1,10 @@
+export type Role = 'super_admin' | 'admin' | 'treasurer' | 'coach' | 'member';
+
+export interface User { id: string; firstName: string; lastName: string; role: Role }
+
+export interface Member {
+  id: string; memberNumber: string; firstName: string; lastName: string;
+  grade: string; status: 'active' | 'new' | 'suspended' | 'former';
+}
+
+export interface ServiceError { code: string; message: string }
