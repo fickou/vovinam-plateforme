@@ -2,6 +2,7 @@ import type { Role, User } from '../../types';
 import type { Services } from '../contracts';
 import { createMockClub } from './club';
 import { createMockFinance } from './finance';
+import { createMockOrders } from './orders';
 import { createMockSite } from './site';
 
 export type Scenario = 'normal' | 'empty' | 'loading' | 'error';
@@ -68,5 +69,6 @@ export function createMockServices(scenario: () => Scenario, delay = 300): Servi
       switchRole: async (next) => { save(next); return user(next); },
     },
     site: createMockSite(scenario, delay),
+    orders: createMockOrders(scenario, delay),
   };
 }
