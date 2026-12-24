@@ -22,7 +22,10 @@ export function AppLayout({ user, onUser }: { user: User; onUser: (u: User) => v
     <div className="min-h-screen bg-app text-ink md:flex">
       <aside className="bg-sidebar p-4 text-white md:min-h-screen md:w-60">
         <div className="flex items-center justify-between">
-          <span className="font-display text-xl">Vovinam UGB</span>
+          <span className="flex items-center gap-2 font-display text-xl">
+            <img src="/logo.png" alt="" width={40} height={40} />
+            Vovinam UGB
+          </span>
           <button type="button" className="md:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>Menu</button>
         </div>
         <nav className={`${open ? 'flex' : 'hidden'} mt-6 flex-col gap-1 md:flex`}>

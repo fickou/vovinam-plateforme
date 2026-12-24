@@ -3,6 +3,10 @@ import { Badge, Button, Card, StateView } from '../components/ui';
 import { services } from '../services';
 import type { Member, ServiceError } from '../types';
 
+const statusLabels: Record<Member['status'], string> = {
+  active: 'Actif', new: 'Nouveau', suspended: 'Suspendu', former: 'Ancien',
+};
+
 /** Démonstration des états ; l'écran P08 complet arrive au lot 4. */
 export function Members() {
   const [data, setData] = useState<Member[] | null>(null);
@@ -28,7 +32,7 @@ export function Members() {
               <p className="font-semibold">{m.firstName} {m.lastName}</p>
               <p className="font-mono text-xs text-ink-muted">{m.memberNumber} · {m.grade}</p>
             </div>
-            <Badge tone={m.status === 'active' ? 'success' : 'pending'}>{m.status === 'active' ? 'Actif' : 'Nouveau'}</Badge>
+            <Badge tone={m.status === 'active' ? 'success' : 'pending'}>{statusLabels[m.status]}</Badge>
           </div>
         </Card>
       ))}
