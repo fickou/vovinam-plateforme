@@ -8,3 +8,5 @@ export interface Member {
 }
 
 export interface ServiceError { code: string; message: string }
+
+export interface AccessRequest { firstName: string; lastName: string; email: string; phone?: string }
