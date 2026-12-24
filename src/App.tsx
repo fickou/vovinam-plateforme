@@ -7,6 +7,10 @@ import { Balance } from './pages/Balance';
 import { Board } from './pages/Board';
 import { Cotisations } from './pages/Cotisations';
 import { Expenses } from './pages/Expenses';
+import { Documents } from './pages/Documents';
+import { GradeExam } from './pages/GradeExam';
+import { Orders } from './pages/Orders';
+import { PublicOrder } from './pages/PublicOrder';
 import { Payments } from './pages/Payments';
 import { Reminders } from './pages/Reminders';
 import { Members } from './pages/Members';
@@ -30,6 +34,7 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Vitrine />} />
+        <Route path="/commande/:id" element={<PublicOrder />} />
         <Route path="/connexion" element={user ? <Navigate to="/app" replace /> : <Login onUser={setUser} />} />
         <Route path="/demande-acces" element={<RequestAccess />} />
         <Route path="/definir-mot-de-passe" element={<SetPassword />} />
@@ -51,6 +56,9 @@ export function App() {
               <Route path="relances" element={<Reminders role={user.role} />} />
             </>
           )}
+          {user && access(user.role, 'grades') !== 'none' && <Route path="grades" element={<GradeExam />} />}
+          {user && access(user.role, 'club') !== 'none' && <Route path="documents" element={<Documents />} />}
+          {user && access(user.role, 'orders') !== 'none' && <Route path="commandes" element={<Orders role={user.role} />} />}
           {user && <Route path="mon-espace" element={<MySpace />} />}
           {user && <Route path="profil" element={<Profile role={user.role} />} />}
           <Route path="site" element={user && access(user.role, 'site') === 'write' ? <SiteAdmin /> : <Navigate to="/app" replace />} />
