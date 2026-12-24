@@ -13,7 +13,7 @@ const links: { to: string; label: string; area?: Area }[] = [
 const roles: Role[] = ['super_admin', 'admin', 'treasurer', 'coach', 'member'];
 const scenarios: Scenario[] = ['normal', 'empty', 'loading', 'error'];
 
-export function AppLayout({ user, onUser }: { user: User; onUser: (u: User) => void }) {
+export function AppLayout({ user, onUser }: { user: User; onUser: (u: User | null) => void }) {
   const [scenario, setLocal] = useState(getScenario());
   const [open, setOpen] = useState(false);
   const visible = links.filter((l) => !l.area || access(user.role, l.area) !== 'none');
@@ -53,6 +53,10 @@ export function AppLayout({ user, onUser }: { user: User; onUser: (u: User) => v
             </select>
           </label>
           <span className="ml-auto">{user.firstName} {user.lastName}</span>
+          <button type="button" className="font-semibold underline"
+            onClick={async () => { await services.auth.signOut(); onUser(null); }}>
+            Se déconnecter
+          </button>
         </div>
         <main className="p-4 md:p-8"><Outlet key={`${scenario}-${user.role}`} /></main>
       </div>

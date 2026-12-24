@@ -21,9 +21,19 @@ export const Design = () => (
   </div>
 );
 
+export const Home = () => (
+  <div className="p-8 text-center font-vitrine">
+    <p className="mb-3">La vitrine du club arrive au lot 3.</p>
+    <Link className="text-secondary underline" to="/connexion">Espace Membre</Link>
+  </div>
+);
+
 export const Missing = () => (
-  <div className="p-8 text-center">
-    <p className="mb-3">Page introuvable.</p>
-    <Link className="text-secondary underline" to="/app">Retour</Link>
+  <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-vitrine-page p-8 text-center font-vitrine">
+    <img src="/logo.png" alt="Vovinam UGB" width={96} height={96} />
+    <p className="font-display text-7xl text-secondary">404</p>
+    <h1 className="font-display text-3xl">Page introuvable</h1>
+    <p className="text-ink-soft">L’adresse demandée n’existe pas ou a été déplacée.</p>
+    <Link className="rounded-md bg-brand px-5 py-3 text-sm font-semibold text-white" to="/">Retour à l’accueil</Link>
   </div>
 );
