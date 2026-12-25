@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { access } from '../auth/permissions';
 import { RowMenu, type MenuItem } from '../components/RowMenu';
+import { WaveAccount } from '../components/WaveAccount';
 import { Alert, inputClass, Label, Modal } from '../components/Modal';
 import { Badge, Button, Card, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
@@ -144,12 +145,7 @@ export function Payments({ role }: { role: Role }) {
           <form onSubmit={submit} className="space-y-3">
             {dialog === 'wave' && <p className="text-sm text-ink-soft">Étape {step} sur 2 · {step === 1 ? 'Coordonnées et paiement' : 'Justificatif'}</p>}
             <div className={dialog === 'wave' && step === 2 ? 'hidden' : 'space-y-3'}>
-            {dialog === 'wave' && (
-              <div className="flex items-center gap-4 rounded-md bg-vitrine-sand p-3 text-sm">
-                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-md bg-raised text-ink-muted">QR Wave</div>
-                <p>Compte Wave du club (démo)<br /><strong className="font-mono text-xl">77 000 00 00</strong><br />Envoyez le montant, puis ajoutez la capture à l’étape suivante.</p>
-              </div>
-            )}
+            {dialog === 'wave' && <WaveAccount />}
             <Label text="Membre *">
               <select className={inputClass} required value={memberId} onChange={(e) => setMemberId(e.target.value)}>
                 <option value="" disabled>Choisir un membre</option>
