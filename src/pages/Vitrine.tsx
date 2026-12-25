@@ -62,9 +62,9 @@ export function Vitrine() {
             <span className="block text-secondary">{c.hero.title.split(' ')[0]}</span>{c.hero.title.split(' ').slice(1).join(' ')}
           </h1>
           <p className="max-w-md text-ink-soft">{c.hero.subtitle}</p>
-          <div className="flex flex-wrap gap-3">
-            <a className="rounded-md bg-brand px-5 py-3 text-sm font-semibold text-white" href={safeUrl(c.hero.primaryLink)}>{c.hero.primaryLabel}</a>
-            <a className="rounded-md border border-line-strong px-5 py-3 text-sm font-semibold" href={safeUrl(c.hero.secondaryLink)}>{c.hero.secondaryLabel}</a>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a className="text-center rounded-md bg-brand px-5 py-3 text-sm font-semibold text-white" href={safeUrl(c.hero.primaryLink)}>{c.hero.primaryLabel}</a>
+            <a className="text-center rounded-md border border-line-strong px-5 py-3 text-sm font-semibold" href={safeUrl(c.hero.secondaryLink)}>{c.hero.secondaryLabel}</a>
           </div>
         </div>
         <img src={c.hero.image || '/logo.png'} alt="Logo du club" className="mx-auto w-full max-w-sm" />
@@ -72,9 +72,9 @@ export function Vitrine() {
 
       <div className="relative bg-vitrine-deep text-white">
         <Stripes />
-        <dl className="mx-auto flex max-w-6xl flex-wrap gap-y-3 divide-x divide-white/15 px-5 py-5">
+        <dl className="mx-auto grid max-w-6xl grid-cols-3 divide-x divide-white/15 py-5 pl-5 pr-12 md:flex md:px-5">
           {c.stats.map((s) => (
-            <div key={s.label} className="flex items-baseline gap-3 pr-10 pl-6 first:pl-0">
+            <div key={s.label} className="flex flex-col px-3 first:pl-0 md:flex-row md:items-baseline md:gap-3 md:pl-6 md:pr-10">
               <dt className="order-2 text-xs">{s.label}</dt><dd className="font-display text-3xl">{s.value}</dd>
             </div>
           ))}

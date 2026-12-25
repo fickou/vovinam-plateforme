@@ -47,7 +47,7 @@ export function Dashboard({ role }: { role: Role }) {
   return (
     <div className="space-y-5">
       <PageHeader title="Tableau de bord" subtitle="Vue d’ensemble du club (données fictives)."><Badge tone="info">Saison active</Badge></PageHeader>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat label="Membres actifs" value={active} hint={`sur ${data.members.length} inscrits`} />
         {manages ? (
           <>
@@ -68,12 +68,17 @@ export function Dashboard({ role }: { role: Role }) {
           {requests} demande(s) d’accès attendent votre validation. <Link to="/app/utilisateurs" className="underline">Ouvrir les demandes →</Link>
         </p>
       )}
+      {!manages && (
+        <p className={`rounded-lg border px-5 py-3 text-sm ${result.net >= 0 ? 'border-success bg-success-subtle' : 'border-danger bg-danger-subtle'}`}>
+          Situation financière {result.net >= 0 ? 'positive' : 'négative'} : solde net de {signed}.
+        </p>
+      )}
       <div className="grid items-start gap-5 lg:grid-cols-[2fr_1fr]">
-        <div className="space-y-5">
-          <Card>
+        <div className="flex flex-col gap-5">
+          <Card className="max-lg:order-2">
             <h2 className="font-semibold">Saison active</h2>
-            <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-4">
-              {details.map(([k, v]) => <div key={k}><dt className="text-xs text-ink-muted">{k}</dt><dd className="mt-1 font-mono text-sm font-bold">{v}</dd></div>)}
+            <dl className="mt-4 flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:gap-x-8">
+              {details.map(([k, v]) => <div key={k} className="flex justify-between gap-3 lg:block"><dt className="text-xs text-ink-muted">{k}</dt><dd className="font-mono text-sm font-bold lg:mt-1">{v}</dd></div>)}
             </dl>
           </Card>
           {todo.length > 0 && (

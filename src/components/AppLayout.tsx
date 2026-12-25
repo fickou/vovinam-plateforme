@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTableLabels } from './useTableLabels';
 import {
   Award, BarChart3, Bell, Calendar, Coins, CreditCard, FileText, Globe, Home, IdCard, Landmark, LayoutDashboard,
-  LogOut, Menu, Network, Receipt, Settings, ShoppingBag, User as UserIcon, UserPlus, Users, type LucideIcon,
+  LogOut, Menu, X, Network, Receipt, Settings, ShoppingBag, User as UserIcon, UserPlus, Users, type LucideIcon,
 } from 'lucide-react';
 import { access, type Area } from '../auth/permissions';
 import { roleLabels } from '../auth/roles';
@@ -55,10 +55,15 @@ export function AppLayout({ user, onUser }: { user: User; onUser: (u: User | nul
     <div className="min-h-screen lg:flex">
       <div className="sticky top-0 z-20 flex items-center gap-4 border-b border-line bg-raised px-4 py-3 lg:hidden print:hidden">
         <button type="button" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><Menu /></button>
-        <span className="font-bold">{pageName}</span>
+        <span className="flex-1 font-bold">{pageName}</span>
+        <span id="topbar-action" />
       </div>
-      <aside className={`${open ? 'flex' : 'hidden'} flex-col bg-sidebar p-4 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:overflow-y-auto print:hidden`}>
-        <p className="mb-6 hidden items-center gap-3 px-3 pt-2 font-semibold lg:flex"><img src="/logo.png" alt="" width={32} height={32} />Vovinam UGB</p>
+      {open && <button type="button" aria-label="Fermer le menu" className="fixed inset-0 z-30 bg-ink/50 lg:hidden" onClick={() => setOpen(false)} />}
+      <aside className={`${open ? 'flex' : 'hidden'} flex-col bg-sidebar p-4 text-white max-lg:fixed max-lg:inset-y-0 max-lg:left-0 max-lg:z-40 max-lg:w-[300px] max-lg:max-w-[85vw] max-lg:overflow-y-auto lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:overflow-y-auto print:hidden`}>
+        <div className="mb-6 flex items-center justify-between px-3 pt-2">
+          <p className="flex items-center gap-3 font-semibold"><img src="/logo.png" alt="" width={32} height={32} />Vovinam UGB</p>
+          <button type="button" aria-label="Fermer le menu" className="lg:hidden" onClick={() => setOpen(false)}><X size={20} /></button>
+        </div>
         <nav className="flex flex-col gap-0.5">
           {visible.map((g) => (
             <div key={g.name} className="flex flex-col gap-0.5">
