@@ -5,12 +5,42 @@ import { services } from '../services';
 import { categories, type Category, type Photo, type SiteContent } from '../services/site.types';
 import { safeUrl } from './safeUrl';
 
-// formes de la maquette : arche, rectangle, cercle
+// formes de la maquette, dans l'ordre des photos (dimensions mobiles, puis ordinateur)
+const arch = (vertical: string) => `${vertical} bg-clip-border`;
 const shapes = [
-  'aspect-[3/4] rounded-t-full rounded-b-xl bg-secondary-subtle', 'aspect-[4/3] rounded-xl bg-vitrine-sand',
-  'aspect-square rounded-xl bg-brand-subtle', 'aspect-[4/3] rounded-xl bg-pending-subtle',
-  'aspect-square rounded-full bg-vitrine-tint', 'aspect-[3/4] rounded-t-full rounded-b-xl bg-vitrine-sand',
+  `aspect-[169/250] md:aspect-[370/480] ${arch('[border-radius:50%_50%_16px_16px/34%_34%_16px_16px] md:[border-radius:50%_50%_16px_16px/39%_39%_16px_16px]')} bg-secondary-subtle`,
+  'mt-10 aspect-[169/190] md:aspect-[370/280] rounded-2xl bg-vitrine-sand',
+  'aspect-[169/220] md:aspect-square rounded-2xl bg-brand-subtle',
+  'aspect-square md:aspect-[370/260] rounded-2xl bg-pending-subtle',
+  'aspect-square rounded-full bg-vitrine-tint',
+  `aspect-[169/200] md:aspect-[370/330] ${arch('[border-radius:50%_50%_16px_16px/42%_42%_16px_16px] md:[border-radius:50%_50%_16px_16px/56%_56%_16px_16px]')} bg-vitrine-sand`,
 ];
+// répartition des six formes : deux colonnes sur mobile, trois sur ordinateur
+const mobileColumns = [[0, 3, 4], [1, 2, 5]];
+const desktopColumns = [[0, 3], [1, 4], [2, 5]];
+
+function Mosaic({ photos, columns, className }: { photos: Photo[]; columns: number[][]; className: string }) {
+  const groups = Array.from({ length: Math.ceil(photos.length / 6) }, (_, i) => photos.slice(i * 6, i * 6 + 6));
+  return (
+    <div className={`flex-col gap-3 md:gap-5 ${className}`}>
+      {groups.map((group, g) => (
+        <div key={g} className="grid items-start gap-3 md:gap-5" style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))` }}>
+          {columns.map((column, c) => (
+            <ul key={c} className="flex flex-col gap-3 md:gap-5">
+              {column.filter((i) => group[i]).map((i) => (
+                <li key={group[i].id} className={`relative overflow-hidden ${shapes[i]}`}>
+                  {group[i].image && <img src={group[i].image} alt={group[i].title} className="absolute inset-0 h-full w-full object-cover" />}
+                  <span className={`absolute bottom-3 whitespace-nowrap rounded-full bg-raised px-3 py-1 text-xs ${i === 4 ? 'left-1/2 bottom-5 -translate-x-1/2' : 'left-3'}`}>{group[i].title}</span>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const sections = [['apropos', 'À propos'], ['philosophie', 'Philosophie'], ['horaires', 'Horaires'], ['galerie', 'Galerie'], ['contact', 'Contact']];
 const wrap = 'mx-auto max-w-6xl px-5 py-16';
 const title = 'font-display text-4xl font-light md:text-5xl';
@@ -143,16 +173,12 @@ export function Vitrine() {
           </div>
         </div>
         {shown.length === 0 ? <StateView title="Aucune photo pour le moment." /> : (
-          <ul className="gap-4 sm:columns-2 md:columns-3">
-            {shown.slice(0, count).map((p, i) => (
-              <li key={p.id} className={`relative mb-4 break-inside-avoid overflow-hidden ${shapes[i % shapes.length]}`}>
-                {p.image && <img src={p.image} alt={p.title} className="h-full w-full object-cover" />}
-                <span className="absolute bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-raised px-3 py-1 text-xs">{p.title}</span>
-              </li>
-            ))}
-          </ul>
+          <>
+            <Mosaic photos={shown.slice(0, count)} columns={mobileColumns} className="flex md:hidden" />
+            <Mosaic photos={shown.slice(0, count)} columns={desktopColumns} className="hidden md:flex" />
+          </>
         )}
-        {shown.length > count && <div className="mt-6 text-center"><Button variant="outline" onClick={() => setCount(count + 6)}>Afficher plus de photos</Button></div>}
+        {shown.length > count && <div className="mt-8 text-center"><Button className="w-full sm:w-auto" variant="outline" onClick={() => setCount(count + 6)}>Afficher plus de photos</Button></div>}
       </section>
 
       <section id="contact" className={`${wrap} grid gap-10 md:grid-cols-2`}>
