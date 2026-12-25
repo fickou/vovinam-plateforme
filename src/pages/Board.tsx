@@ -1,3 +1,4 @@
+import { MobileList } from '../components/MobileList';
 import { useState, type FormEvent } from 'react';
 import { access } from '../auth/permissions';
 import { RowMenu } from '../components/RowMenu';
@@ -45,27 +46,37 @@ export function Board({ role }: { role: Role }) {
         <select className="field" aria-label="Saison" value={seasonId} onChange={(e) => setSelected(e.target.value)}>
           {data.seasons.map((s) => <option key={s.id} value={s.id}>{s.name}{s.active ? ' (active)' : ''}</option>)}
         </select>
-        <Button variant="outline" onClick={() => window.print()}>Imprimer</Button>
+        <Button variant="outline" onClick={() => window.print()}>Imprimer l’organigramme</Button>
         {canWrite && seasonId && <Button onClick={() => { setFailure(''); setOpen(true); }}>Nommer un membre</Button>}
       </PageHeader>
       {posts.length === 0 ? <StateView title="Aucun poste attribué pour cette saison." /> : (
-        <div className="table-card">
-          <div className="overflow-x-auto">
-            <table className="data-table">
-              <thead><tr>{['Rang', 'Poste', 'Membre', 'Téléphone', 'Saison', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
-              <tbody>{posts.map((p) => {
-                const m = data.members.find((x) => x.id === p.memberId);
-                return (
-                  <tr key={p.id}>
-                    <td><span className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary-subtle font-mono text-xs text-secondary">{rank(p.position) + 1}</span></td>
-                    <td className="font-semibold !text-ink">{p.position}</td>
-                    <td>{m ? `${m.firstName} ${m.lastName}` : '—'}</td><td className="font-mono text-xs">{m?.phone || '—'}</td>
-                    <td>{data.seasons.find((s) => s.id === p.seasonId)?.name}</td>
-                    <td>{canWrite && <RowMenu label={`Actions pour ${p.position}`} items={[{ label: 'Retirer du bureau', danger: true, onSelect: async () => { if (window.confirm(`Retirer ${p.position} ?`)) { await services.board.remove(p.id); reload(); } } }]} />}</td>
-                  </tr>
-                );
-              })}</tbody>
-            </table>
+        <div>
+          <MobileList items={posts.map((p) => {
+  const m = data.members.find((x) => x.id === p.memberId);
+  return {
+    key: p.id, lead: <span className="flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-full bg-secondary-subtle font-mono text-xs text-secondary">{rank(p.position) + 1}</span>,
+    title: p.position, lines: [m ? `${m.firstName} ${m.lastName} · ${m.phone || '—'}` : '—'],
+    aside: canWrite && <RowMenu label={`Actions pour ${p.position}`} items={[{ label: 'Retirer du bureau', danger: true, onSelect: async () => { if (window.confirm(`Retirer ${p.position} ?`)) { await services.board.remove(p.id); reload(); } } }]} />,
+  };
+})} />
+          <div className="table-card max-sm:hidden">
+            <div className="overflow-x-auto">
+              <table className="data-table">
+                <thead><tr>{['Rang', 'Poste', 'Membre', 'Téléphone', 'Saison', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                <tbody>{posts.map((p) => {
+                  const m = data.members.find((x) => x.id === p.memberId);
+                  return (
+                    <tr key={p.id}>
+                      <td><span className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary-subtle font-mono text-xs text-secondary">{rank(p.position) + 1}</span></td>
+                      <td className="font-semibold !text-ink">{p.position}</td>
+                      <td>{m ? `${m.firstName} ${m.lastName}` : '—'}</td><td className="font-mono text-xs">{m?.phone || '—'}</td>
+                      <td>{data.seasons.find((s) => s.id === p.seasonId)?.name}</td>
+                      <td>{canWrite && <RowMenu label={`Actions pour ${p.position}`} items={[{ label: 'Retirer du bureau', danger: true, onSelect: async () => { if (window.confirm(`Retirer ${p.position} ?`)) { await services.board.remove(p.id); reload(); } } }]} />}</td>
+                    </tr>
+                  );
+                })}</tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

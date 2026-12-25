@@ -1,3 +1,4 @@
+import { MobileList } from '../components/MobileList';
 import { useState, type FormEvent } from 'react';
 import { access } from '../auth/permissions';
 import { RowMenu } from '../components/RowMenu';
@@ -41,29 +42,38 @@ export function Expenses({ role }: { role: Role }) {
   return (
     <div className="space-y-5">
       <PageHeader title="Dépenses" subtitle="Sorties d’argent et recettes diverses (hors cotisations)." add={canWrite ? { label: 'Nouvelle opération', onClick: () => { setKind('expense'); setOpen(true); } } : undefined} />
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-4">
         <Stat label="Total des dépenses" value={money(total('expense'))} hint="Opérations de sortie" />
         <Stat label="Total des recettes diverses" value={money(total('income'))} hint="Hors cotisations et paiements" />
       </div>
       <input className="field w-full sm:w-72" placeholder="Rechercher une opération…" aria-label="Rechercher" value={query} onChange={(e) => setQuery(e.target.value)} />
       {shown.length === 0 ? <StateView title="Aucune opération." /> : (
-        <div className="table-card">
-          <div className="overflow-x-auto">
-            <table className="data-table">
-              <thead><tr>{['Libellé', 'Catégorie', 'Saison', 'Date', 'Type · montant', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
-              <tbody>{shown.map((o) => (
-                <tr key={o.id}>
-                  <td>{o.label}</td><td>{o.category} · {categoryNames[o.category]}</td><td>{data.seasons.find((s) => s.id === o.seasonId)?.name}</td><td>{date(o.date)}</td>
-                  <td><span className="flex items-center gap-3">
-                    <Badge tone={o.kind === 'income' ? 'success' : 'danger'}>{o.kind === 'income' ? 'Recette' : 'Dépense'}</Badge>
-                    <span className={`font-mono font-bold ${o.kind === 'income' ? 'text-success' : 'text-danger'}`}>{o.kind === 'income' ? '+' : '−'} {money(o.amount)}</span>
-                  </span></td>
-                  <td>{canWrite && <RowMenu label={`Actions pour ${o.label}`} items={[{ label: 'Supprimer', danger: true, onSelect: async () => { if (window.confirm(`Supprimer « ${o.label} » ?`)) { await services.operations.remove(o.id); reload(); } } }]} />}</td>
-                </tr>
-              ))}</tbody>
-            </table>
+        <div>
+          <MobileList items={shown.map((o) => ({
+  key: o.id, title: o.label,
+  aside: canWrite && <RowMenu label={`Actions pour ${o.label}`} items={[{ label: 'Supprimer', danger: true, onSelect: async () => { if (window.confirm(`Supprimer « ${o.label} » ?`)) { await services.operations.remove(o.id); reload(); } } }]} />,
+  lines: [`${o.category} · ${categoryNames[o.category]} · ${date(o.date)}`,
+    <span className="flex items-center justify-between gap-2"><Badge tone={o.kind === 'income' ? 'success' : 'danger'}>{o.kind === 'income' ? 'Recette' : 'Dépense'}</Badge>
+      <strong className={`font-mono text-lg ${o.kind === 'income' ? 'text-success' : 'text-danger'}`}>{o.kind === 'income' ? '+' : '−'} {money(o.amount)}</strong></span>],
+}))} />
+          <div className="table-card max-sm:hidden">
+            <div className="overflow-x-auto">
+              <table className="data-table">
+                <thead><tr>{['Libellé', 'Catégorie', 'Saison', 'Date', 'Type · montant', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                <tbody>{shown.map((o) => (
+                  <tr key={o.id}>
+                    <td>{o.label}</td><td>{o.category} · {categoryNames[o.category]}</td><td>{data.seasons.find((s) => s.id === o.seasonId)?.name}</td><td>{date(o.date)}</td>
+                    <td><span className="flex items-center gap-3">
+                      <Badge tone={o.kind === 'income' ? 'success' : 'danger'}>{o.kind === 'income' ? 'Recette' : 'Dépense'}</Badge>
+                      <span className={`font-mono font-bold ${o.kind === 'income' ? 'text-success' : 'text-danger'}`}>{o.kind === 'income' ? '+' : '−'} {money(o.amount)}</span>
+                    </span></td>
+                    <td>{canWrite && <RowMenu label={`Actions pour ${o.label}`} items={[{ label: 'Supprimer', danger: true, onSelect: async () => { if (window.confirm(`Supprimer « ${o.label} » ?`)) { await services.operations.remove(o.id); reload(); } } }]} />}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+            <p className="table-foot">{shown.length} opération(s) · liste complète</p>
           </div>
-          <p className="table-foot">{shown.length} opération(s) · liste complète</p>
         </div>
       )}
       {open && (
