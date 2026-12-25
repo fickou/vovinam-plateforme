@@ -47,6 +47,7 @@ export function createMockFinance(scenario: () => Scenario, delay: number) {
   const cotisationService: CotisationService = {
     all: () => read({ lists, entries, expenses }, { lists: [], entries: [], expenses: [] }),
     addList: async (title) => { lists = [...lists, { id: id(), title }]; },
+    renameList: async (lid, title) => { lists = lists.map((l) => (l.id === lid ? { ...l, title } : l)); },
     addEntry: async (e) => { entries = [...entries, { ...e, id: id() }]; },
     addExpense: async (e) => { expenses = [...expenses, { ...e, id: id() }]; },
     removeList: async (lid) => {

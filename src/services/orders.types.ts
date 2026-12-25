@@ -10,6 +10,7 @@ export interface OrderService {
   campaigns(): Promise<Campaign[]>;
   orders(): Promise<Order[]>;
   createCampaign(campaign: Omit<Campaign, 'id'>): Promise<void>;
+  updateCampaign(id: string, campaign: Omit<Campaign, 'id'>): Promise<void>;
   setActive(id: string, active: boolean): Promise<void>;
   removeCampaign(id: string): Promise<void>;
   setStatus(orderId: string, status: OrderStatus): Promise<void>;

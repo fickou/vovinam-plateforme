@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { access } from '../auth/permissions';
-import { Alert, inputClass, Label, Modal } from '../components/Modal';
-import { Button, Card, StateView } from '../components/ui';
+import { RowMenu } from '../components/RowMenu';
+import { Alert, inputClass, Label, Modal, ModalFooter } from '../components/Modal';
+import { Button, PageHeader, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
 import { services } from '../services';
 import { positions } from '../services/club.types';
@@ -39,29 +40,35 @@ export function Board({ role }: { role: Role }) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Bureau du Club</h1>
-        <div className="flex gap-2 print:hidden">
-          <Button variant="outline" onClick={() => window.print()}>Imprimer</Button>
-          {canWrite && seasonId && <Button onClick={() => { setFailure(''); setOpen(true); }}>Nommer un membre</Button>}
+    <div className="space-y-5">
+      <PageHeader title="Bureau du Club" subtitle="Organigramme exécutif par saison, trié par ordre hiérarchique.">
+        <select className="field" aria-label="Saison" value={seasonId} onChange={(e) => setSelected(e.target.value)}>
+          {data.seasons.map((s) => <option key={s.id} value={s.id}>{s.name}{s.active ? ' (active)' : ''}</option>)}
+        </select>
+        <Button variant="outline" onClick={() => window.print()}>Imprimer</Button>
+        {canWrite && seasonId && <Button onClick={() => { setFailure(''); setOpen(true); }}>Nommer un membre</Button>}
+      </PageHeader>
+      {posts.length === 0 ? <StateView title="Aucun poste attribué pour cette saison." /> : (
+        <div className="table-card">
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead><tr>{['Rang', 'Poste', 'Membre', 'Téléphone', 'Saison', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+              <tbody>{posts.map((p) => {
+                const m = data.members.find((x) => x.id === p.memberId);
+                return (
+                  <tr key={p.id}>
+                    <td><span className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary-subtle font-mono text-xs text-secondary">{rank(p.position) + 1}</span></td>
+                    <td className="font-semibold !text-ink">{p.position}</td>
+                    <td>{m ? `${m.firstName} ${m.lastName}` : '—'}</td><td className="font-mono text-xs">{m?.phone || '—'}</td>
+                    <td>{data.seasons.find((s) => s.id === p.seasonId)?.name}</td>
+                    <td>{canWrite && <RowMenu label={`Actions pour ${p.position}`} items={[{ label: 'Retirer du bureau', danger: true, onSelect: async () => { if (window.confirm(`Retirer ${p.position} ?`)) { await services.board.remove(p.id); reload(); } } }]} />}</td>
+                  </tr>
+                );
+              })}</tbody>
+            </table>
+          </div>
         </div>
-      </div>
-      <select className="rounded-md border border-line px-3 py-2 text-sm" aria-label="Saison" value={seasonId} onChange={(e) => setSelected(e.target.value)}>
-        {data.seasons.map((s) => <option key={s.id} value={s.id}>{s.name}{s.active ? ' (active)' : ''}</option>)}
-      </select>
-      {posts.length === 0 && <StateView title="Aucun poste attribué pour cette saison." />}
-      {posts.map((p) => {
-        const m = data.members.find((x) => x.id === p.memberId);
-        return (
-          <Card key={p.id}>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p><span className="text-ink-muted">{rank(p.position) + 1}.</span> <strong>{p.position}</strong> · {m ? `${m.firstName} ${m.lastName} · ${m.phone}` : '—'}</p>
-              {canWrite && <Button variant="outline" onClick={async () => { if (window.confirm(`Retirer ${p.position} ?`)) { await services.board.remove(p.id); reload(); } }}>Retirer</Button>}
-            </div>
-          </Card>
-        );
-      })}
+      )}
       {open && (
         <Modal title="Nommer un membre" onClose={() => setOpen(false)}>
           <form onSubmit={submit} className="space-y-3">
@@ -78,7 +85,7 @@ export function Board({ role }: { role: Role }) {
               </select>
             </Label>
             <Alert text={failure} />
-            <Button type="submit">Nommer</Button>
+            <ModalFooter><Button variant="outline" onClick={() => setOpen(false)}>Annuler</Button><Button type="submit">Nommer</Button></ModalFooter>
           </form>
         </Modal>
       )}

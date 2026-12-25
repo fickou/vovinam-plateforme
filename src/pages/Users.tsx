@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { assignableRoles, roleLabels } from '../auth/roles';
-import { Alert, inputClass, Label, Modal } from '../components/Modal';
-import { Button, Card, StateView } from '../components/ui';
+import { Tabs } from '../components/Tabs';
+import { Alert, inputClass, Label, Modal, ModalFooter } from '../components/Modal';
+import { Badge, Button, PageHeader, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
 import { services } from '../services';
 import type { Account } from '../services/admin.types';
@@ -46,45 +47,53 @@ export function Users({ user }: { user: User }) {
     run(() => services.users.create({ firstName: String(f.get('firstName')).trim(), lastName: String(f.get('lastName')).trim(), email: String(f.get('email')).trim(), role }), 'Invitation envoyée (simulée).');
   }
 
+  const tone = (role: Role) => (role === 'super_admin' ? 'pending' : role === 'admin' ? 'info' : 'neutral');
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Utilisateurs</h1>
+    <div className="space-y-5">
+      <PageHeader title="Utilisateurs" subtitle="Comptes actifs, rôles et demandes d’accès.">
         <Button onClick={() => { setFailure(''); setEditing('new'); }}>Créer un utilisateur</Button>
-      </div>
-      <div className="flex gap-2">
-        <Button variant={tab === 'accounts' ? 'primary' : 'outline'} onClick={() => setTab('accounts')}>Comptes ({data.accounts.length})</Button>
-        <Button variant={tab === 'requests' ? 'primary' : 'outline'} onClick={() => setTab('requests')}>Demandes ({data.requests.length} en attente)</Button>
-      </div>
+      </PageHeader>
+      <Tabs value={tab} onChange={setTab} items={[{ id: 'accounts', label: `Comptes actifs (${data.accounts.length})` }, { id: 'requests', label: `Demandes (${data.requests.length} en attente)` }]} />
       {!editing && <Alert text={failure} />}
       {notice && <p role="status" className="rounded-md bg-success-subtle p-3 text-sm text-success">{notice}</p>}
-      {tab === 'accounts' ? data.accounts.map((a) => (
-        <Card key={a.id}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><p className="font-semibold">{a.firstName} {a.lastName}{a.id === user.id && ' (vous)'}</p><p className="text-sm text-ink-soft">{a.email} · {roleLabels[a.role]} · créé le {date(a.createdAt)}</p></div>
-            {a.id !== user.id && roles.includes(a.role) && (
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => { setFailure(''); setEditing(a); }}>Modifier le rôle</Button>
-                {a.role !== 'member' && <Button variant="outline" onClick={() => { if (window.confirm(`${a.firstName} ${a.lastName} perdra son rôle « ${roleLabels[a.role]} ». Révoquer ?`)) run(() => services.users.changeRole(a.id, 'member'), 'Rôle révoqué.'); }}>Révoquer</Button>}
-              </div>
+      {tab === 'requests' && data.requests.length === 0 ? <StateView title="Aucune demande en attente." /> : (
+        <div className="table-card">
+          <div className="overflow-x-auto">
+            {tab === 'accounts' ? (
+              <table className="data-table">
+                <thead><tr>{['Nom', 'Email', 'Rôle', 'Créé le', 'Actions'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                <tbody>{data.accounts.map((a) => (
+                  <tr key={a.id}>
+                    <td><span className="flex items-center gap-2">{a.firstName} {a.lastName}{a.id === user.id && <Badge tone="success">Vous</Badge>}</span></td>
+                    <td>{a.email}</td><td><Badge tone={tone(a.role)}>{roleLabels[a.role]}</Badge></td><td>{date(a.createdAt)}</td>
+                    <td className="text-right">
+                      {a.id === user.id ? <span className="text-xs text-ink-muted">Votre compte</span> : roles.includes(a.role) && (
+                        <span className="inline-flex gap-2">
+                          <Button variant="outline" onClick={() => { setFailure(''); setEditing(a); }}>Modifier le rôle</Button>
+                          {a.role !== 'member' && <Button variant="outline" onClick={() => { if (window.confirm(`${a.firstName} ${a.lastName} perdra son rôle « ${roleLabels[a.role]} ». Révoquer ?`)) run(() => services.users.changeRole(a.id, 'member'), 'Rôle révoqué.'); }}>Révoquer</Button>}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            ) : (
+              <table className="data-table">
+                <thead><tr>{['Nom', 'Email', 'Téléphone', 'Actions'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                <tbody>{data.requests.map((r) => (
+                  <tr key={r.id}>
+                    <td>{r.firstName} {r.lastName}</td><td>{r.email}</td><td>{r.phone || '—'}</td>
+                    <td className="text-right"><span className="inline-flex gap-2">
+                      <Button onClick={() => run(() => services.users.approve(r.id), 'Demande approuvée.')}>Approuver</Button>
+                      <Button variant="outline" onClick={() => { if (window.confirm('Refuser cette demande ?')) run(() => services.users.reject(r.id), 'Demande refusée.'); }}>Refuser</Button>
+                    </span></td>
+                  </tr>
+                ))}</tbody>
+              </table>
             )}
           </div>
-        </Card>
-      )) : (
-        <>
-          {data.requests.length === 0 && <StateView title="Aucune demande en attente." />}
-          {data.requests.map((r) => (
-            <Card key={r.id}>
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div><p className="font-semibold">{r.firstName} {r.lastName}</p><p className="text-sm text-ink-soft">{r.email} · {r.phone || '—'}</p></div>
-                <div className="flex gap-2">
-                  <Button onClick={() => run(() => services.users.approve(r.id), 'Demande approuvée.')}>Approuver</Button>
-                  <Button variant="outline" onClick={() => { if (window.confirm('Refuser cette demande ?')) run(() => services.users.reject(r.id), 'Demande refusée.'); }}>Refuser</Button>
-                </div>
-              </div>
-            </Card>
-          ))}
-        </>
+        </div>
       )}
       {editing && (
         <Modal title={current ? 'Modifier le rôle' : 'Créer un utilisateur'} onClose={() => setEditing(null)}>
@@ -99,7 +108,7 @@ export function Users({ user }: { user: User }) {
             )}
             <Label text="Rôle *"><select className={inputClass} name="role" defaultValue={current?.role ?? 'member'}>{roles.map((r) => <option key={r} value={r}>{roleLabels[r]}</option>)}</select></Label>
             <Alert text={failure} />
-            <Button type="submit">{current ? 'Enregistrer' : 'Créer et inviter'}</Button>
+            <ModalFooter><Button variant="outline" onClick={() => setEditing(null)}>Annuler</Button><Button type="submit">{current ? 'Enregistrer' : 'Créer et inviter'}</Button></ModalFooter>
           </form>
         </Modal>
       )}

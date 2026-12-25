@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { access } from '../auth/permissions';
-import { Alert, inputClass, Label, Modal } from '../components/Modal';
-import { Badge, Button, Card, StateView } from '../components/ui';
+import { RowMenu } from '../components/RowMenu';
+import { Alert, inputClass, Label, Modal, ModalFooter } from '../components/Modal';
+import { Badge, Button, PageHeader, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
 import { services } from '../services';
 import type { Role } from '../types';
@@ -46,30 +47,36 @@ export function Seasons({ role }: { role: Role }) {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Saisons</h1>
+    <div className="space-y-5">
+      <PageHeader title="Saisons" subtitle="Périodes sportives et barèmes. Une seule saison est active à la fois.">
         {canWrite && <Button onClick={() => { setFailure(''); setOpen(true); }}>Nouvelle saison</Button>}
-      </div>
-      <p className="text-sm text-ink-soft">Une seule saison est active à la fois.{!canWrite && ' Consultation seule.'}</p>
+      </PageHeader>
+      {!canWrite && <p className="rounded-md bg-secondary-subtle px-4 py-3 text-sm text-secondary">Consultation seule.</p>}
       {!open && <Alert text={failure} />}
-      {data.length === 0 && <StateView title="Aucune saison." />}
-      {data.map((s) => (
-        <Card key={s.id}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="font-semibold">{s.name} <Badge tone={s.active ? 'success' : 'info'}>{s.active ? 'Active' : 'Inactive'}</Badge></p>
-              <p className="text-sm text-ink-soft">{date(s.start)} → {date(s.end)} · Inscription {money(s.registrationFee)} · Mensualité {money(s.monthlyFee)} · Total {money(s.annualTotal)}</p>
-            </div>
-            {canWrite && !s.active && (
-              <div className="flex gap-2">
-                <Button variant="outline" onClick={() => run(() => services.seasons.activate(s.id))}>Activer</Button>
-                <Button variant="outline" onClick={() => { if (window.confirm(`Supprimer la saison ${s.name} ?`)) run(() => services.seasons.remove(s.id)); }}>Supprimer</Button>
-              </div>
-            )}
+      {data.length === 0 ? <StateView title="Aucune saison." /> : (
+        <div className="table-card">
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead><tr>{['Saison', 'Période', 'Inscription', 'Mensualité', 'Total annuel', 'Statut'].map((h) => <th key={h}>{h}</th>)}<th className="text-right">{canWrite && 'Actions'}</th></tr></thead>
+              <tbody>{data.map((s) => (
+                <tr key={s.id}>
+                  <td>{s.name}</td><td>{date(s.start)} → {date(s.end)}</td>
+                  {[s.registrationFee, s.monthlyFee, s.annualTotal].map((v, i) => <td key={i} className="font-mono font-bold !text-ink">{money(v)}</td>)}
+                  <td><Badge tone={s.active ? 'success' : 'neutral'}>{s.active ? 'Active' : 'Inactive'}</Badge></td>
+                  <td className="text-right">
+                    {canWrite && !s.active && (
+                      <span className="inline-flex items-center gap-2">
+                        <Button variant="outline" onClick={() => run(() => services.seasons.activate(s.id))}>Activer</Button>
+                        <RowMenu label={`Actions pour ${s.name}`} items={[{ label: 'Supprimer', danger: true, onSelect: () => { if (window.confirm(`Supprimer la saison ${s.name} ?`)) run(() => services.seasons.remove(s.id)); } }]} />
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}</tbody>
+            </table>
           </div>
-        </Card>
-      ))}
+        </div>
+      )}
       {open && (
         <Modal title="Nouvelle saison" onClose={() => { setOpen(false); setFailure(''); }}>
           <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
@@ -78,7 +85,7 @@ export function Seasons({ role }: { role: Role }) {
             {field('registrationFee', 'Frais d’inscription *', 'number', 2000)}{field('monthlyFee', 'Mensualité *', 'number', 1000)}
             {field('annualTotal', 'Total annuel *', 'number', 10000)}
             <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="active" /> Définir comme saison active</label>
-            <div className="space-y-2 sm:col-span-2"><Alert text={failure} /><Button type="submit">Enregistrer</Button></div>
+            <div className="space-y-4 sm:col-span-2"><Alert text={failure} /><ModalFooter><Button variant="outline" onClick={() => setOpen(false)}>Annuler</Button><Button type="submit">Enregistrer</Button></ModalFooter></div>
           </form>
         </Modal>
       )}
