@@ -1,16 +1,19 @@
-import { Badge, Button, Card, StateView } from '../components/ui';
+import { Badge, Button, Card, PageHeader, Stat, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
 import { WaveAccount } from '../components/WaveAccount';
 import { services } from '../services';
-import { money, monthNames, seasonMonths } from './format';
+import { money, monthNames, seasonMonths, whatsappLink } from './format';
 
-const fetchSpace = () => services.me.space();
+const fetchSpace = async () => {
+  const [space, settings] = await Promise.all([services.me.space(), services.settings.get()]);
+  return { ...space, clubPhone: settings.phone };
+};
 
 export function MySpace() {
   const { data, error, reload } = useLoad(fetchSpace);
   if (error) return <StateView title={error} action={<Button onClick={reload}>Réessayer</Button>} />;
   if (!data) return <StateView title="Chargement…" />;
-  const { member, season, payments } = data;
+  const { member, season, payments, clubPhone } = data;
   if (!season) return <StateView title="Aucune saison active." />;
   if (!member) return <StateView title="Votre compte n’est pas encore relié à une fiche membre. Contactez le bureau pour vérifier votre nom et votre prénom." />;
 
@@ -19,32 +22,41 @@ export function MySpace() {
   const paid = payments.filter((p) => p.type === 'monthly' && p.status === 'validated').length;
   const total = payments.filter((p) => p.status === 'validated').reduce((sum, p) => sum + p.amount, 0);
   const badge = (status?: string) => status === 'validated' ? <Badge tone="success">Payé</Badge>
-    : status === 'pending' ? <Badge tone="pending">En attente</Badge> : <Badge tone="danger">Impayé</Badge>;
+    : status === 'pending' ? <Badge tone="pending">En attente</Badge> : <Badge tone="neutral">Impayé</Badge>;
 
   return (
-    <div className="max-w-3xl space-y-4">
-      <h1 className="text-3xl font-bold">Mon Espace Pratiquant</h1>
-      <p className="text-ink-soft">{member.firstName} {member.lastName} · Saison {season.name}</p>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Card><p className="text-sm">Inscription</p>{badge(registration?.status)}<p>{money(season.registrationFee)}</p></Card>
-        <Card><p className="text-sm">Mois payés</p><p className="text-2xl font-bold">{paid} / {months.length}</p></Card>
-        <Card><p className="text-sm">Total versé</p><p className="text-2xl font-bold">{money(total)}</p></Card>
+    <div className="space-y-5">
+      <PageHeader title="Mon Espace Pratiquant" subtitle="Suivi de votre inscription et de vos mensualités."><Badge tone="info">Saison active</Badge></PageHeader>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Stat label="Statut d’inscription" value={registration?.status === 'validated' ? 'Payée' : registration ? 'En attente' : 'Impayée'} hint={money(season.registrationFee)} />
+        <Stat label="Mois payés" value={`${paid} / ${months.length}`} hint={`Saison ${season.name}`} />
+        <Stat label="Total versé" value={money(total)} hint="Paiements validés" />
       </div>
-      <Card>
-        <h2 className="mb-2 font-semibold">Mensualités de la saison</h2>
-        <ul className="divide-y divide-line">
-          {months.map((m) => (
-            <li key={m} className="flex justify-between py-2 text-sm">
-              <span>{monthNames[m - 1]}</span>{badge(payments.find((p) => p.month === m)?.status)}
-            </li>
-          ))}
-        </ul>
-      </Card>
-      <Card>
-        <h2 className="font-semibold">Payer par Wave</h2>
-        <WaveAccount />
-        <p className="mt-2 text-sm">Après paiement, envoyez votre justificatif au club.</p>
-      </Card>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)]">
+        <Card>
+          <h2 className="mb-4 font-semibold">Mensualités de la saison</h2>
+          <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {months.map((m) => {
+              const payment = payments.find((p) => p.month === m);
+              const tone = payment?.status === 'validated' ? 'border-success bg-success-subtle' : payment ? 'border-pending bg-pending-subtle' : 'border-line';
+              return (
+                <li key={m} className={`space-y-2 rounded-md border p-3 ${tone}`}>
+                  <p className="text-sm font-semibold">{monthNames[m - 1]}</p>
+                  {badge(payment?.status)}
+                  <p className="font-mono text-sm font-bold">{payment ? money(payment.amount) : '–'}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+        <Card className="space-y-3">
+          <h2 className="font-semibold">Payer par Wave</h2>
+          <WaveAccount />
+          <p className="text-sm text-ink-soft">Après paiement, envoyez votre justificatif au club.</p>
+          <a className="block rounded-md bg-brand px-4 py-2.5 text-center text-sm font-semibold text-white" target="_blank" rel="noopener noreferrer"
+            href={whatsappLink(clubPhone, `Bonjour, voici le justificatif Wave de ${member.firstName} ${member.lastName}.`)}>Envoyer le justificatif (WhatsApp)</a>
+        </Card>
+      </div>
     </div>
   );
 }

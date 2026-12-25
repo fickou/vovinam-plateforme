@@ -24,6 +24,7 @@ export interface OperationService { list(): Promise<Operation[]>; add(op: New<Op
 export interface CotisationService {
   all(): Promise<{ lists: CotisationList[]; entries: Entry[]; expenses: ListExpense[] }>;
   addList(title: string): Promise<void>;
+  renameList(id: string, title: string): Promise<void>;
   addEntry(entry: New<Entry>): Promise<void>;
   addExpense(expense: New<ListExpense>): Promise<void>;
   removeList(id: string): Promise<void>;

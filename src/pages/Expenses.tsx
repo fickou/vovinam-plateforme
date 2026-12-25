@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { access } from '../auth/permissions';
-import { inputClass, Label, Modal } from '../components/Modal';
-import { Button, Card, StateView } from '../components/ui';
+import { RowMenu } from '../components/RowMenu';
+import { inputClass, Label, Modal, ModalFooter } from '../components/Modal';
+import { Badge, Button, PageHeader, Stat, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
 import { services } from '../services';
 import { expenseCategories, incomeCategories, type Operation } from '../services/finance.types';
@@ -38,28 +39,35 @@ export function Expenses({ role }: { role: Role }) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Dépenses</h1>
+    <div className="space-y-5">
+      <PageHeader title="Dépenses" subtitle="Sorties d’argent et recettes diverses (hors cotisations).">
         {canWrite && <Button onClick={() => { setKind('expense'); setOpen(true); }}>Nouvelle opération</Button>}
+      </PageHeader>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Stat label="Total des dépenses" value={money(total('expense'))} hint="Opérations de sortie" />
+        <Stat label="Total des recettes diverses" value={money(total('income'))} hint="Hors cotisations et paiements" />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Card><p className="text-sm">Total des dépenses</p><p className="text-2xl font-bold">{money(total('expense'))}</p></Card>
-        <Card><p className="text-sm">Total des recettes diverses</p><p className="text-2xl font-bold">{money(total('income'))}</p></Card>
-      </div>
-      <input className="rounded-md border border-line px-3 py-2 text-sm" placeholder="Rechercher une opération…" aria-label="Rechercher" value={query} onChange={(e) => setQuery(e.target.value)} />
-      {shown.length === 0 && <StateView title="Aucune opération." />}
-      {shown.map((o) => (
-        <Card key={o.id}>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><p className="font-semibold">{o.label}</p><p className="text-xs text-ink-muted">{o.category} · {categoryNames[o.category]} · {data.seasons.find((s) => s.id === o.seasonId)?.name} · {date(o.date)}</p></div>
-            <div className="flex items-center gap-3">
-              <span className={o.kind === 'income' ? 'text-success' : 'text-danger'}>{o.kind === 'income' ? '+' : '−'} {money(o.amount)}</span>
-              {canWrite && <Button variant="outline" onClick={async () => { if (window.confirm(`Supprimer « ${o.label} » ?`)) { await services.operations.remove(o.id); reload(); } }}>Supprimer</Button>}
-            </div>
+      <input className="field w-full sm:w-72" placeholder="Rechercher une opération…" aria-label="Rechercher" value={query} onChange={(e) => setQuery(e.target.value)} />
+      {shown.length === 0 ? <StateView title="Aucune opération." /> : (
+        <div className="table-card">
+          <div className="overflow-x-auto">
+            <table className="data-table">
+              <thead><tr>{['Libellé', 'Catégorie', 'Saison', 'Date', 'Type · montant', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+              <tbody>{shown.map((o) => (
+                <tr key={o.id}>
+                  <td>{o.label}</td><td>{o.category} · {categoryNames[o.category]}</td><td>{data.seasons.find((s) => s.id === o.seasonId)?.name}</td><td>{date(o.date)}</td>
+                  <td><span className="flex items-center gap-3">
+                    <Badge tone={o.kind === 'income' ? 'success' : 'danger'}>{o.kind === 'income' ? 'Recette' : 'Dépense'}</Badge>
+                    <span className={`font-mono font-bold ${o.kind === 'income' ? 'text-success' : 'text-danger'}`}>{o.kind === 'income' ? '+' : '−'} {money(o.amount)}</span>
+                  </span></td>
+                  <td>{canWrite && <RowMenu label={`Actions pour ${o.label}`} items={[{ label: 'Supprimer', danger: true, onSelect: async () => { if (window.confirm(`Supprimer « ${o.label} » ?`)) { await services.operations.remove(o.id); reload(); } } }]} />}</td>
+                </tr>
+              ))}</tbody>
+            </table>
           </div>
-        </Card>
-      ))}
+          <p className="table-foot">{shown.length} opération(s) · liste complète</p>
+        </div>
+      )}
       {open && (
         <Modal title="Nouvelle opération" onClose={() => setOpen(false)}>
           <form onSubmit={submit} className="space-y-3">
@@ -77,7 +85,7 @@ export function Expenses({ role }: { role: Role }) {
             <Label text="Saison *"><select className={inputClass} name="seasonId" defaultValue={data.seasons.find((s) => s.active)?.id}>{data.seasons.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></Label>
             <Label text="Montant (FCFA) *"><input className={inputClass} name="amount" type="number" min={1} step={1} required /></Label>
             <Label text="Date *"><input className={inputClass} name="date" type="date" defaultValue={today()} required /></Label>
-            <Button type="submit">Enregistrer</Button>
+            <ModalFooter><Button variant="outline" onClick={() => setOpen(false)}>Annuler</Button><Button type="submit">Enregistrer</Button></ModalFooter>
           </form>
         </Modal>
       )}

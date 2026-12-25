@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { inputClass, Label } from '../components/Modal';
-import { Button, Card, StateView } from '../components/ui';
+import { Tabs } from '../components/Tabs';
+import { Button, Card, PageHeader, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
 import { services } from '../services';
 import { content, kinds, type Fields, type Kind } from './documentTemplates';
@@ -20,12 +21,14 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, max: number) {
 }
 
 function draw(canvas: HTMLCanvasElement, kind: Kind, fields: Fields, logo: HTMLImageElement | null) {
-  const height = kind === 'Carte d’accès' ? 380 : 800;
+  const card = kind === 'Carte d’accès';
+  const height = card ? 370 : 800;
   canvas.width = WIDTH * SCALE;
   canvas.height = height * SCALE;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.scale(SCALE, SCALE);
+  if (card) return drawCard(ctx, fields, logo);
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, WIDTH, height);
   ctx.fillStyle = '#1c1f5c';
@@ -46,6 +49,30 @@ function draw(canvas: HTMLCanvasElement, kind: Kind, fields: Fields, logo: HTMLI
     for (const part of wrap(ctx, line, WIDTH - 80)) { ctx.fillText(part, 40, y); y += 26; }
     y += 8;
   }
+}
+
+/** Carte d'accès, telle que dans la maquette. */
+function drawCard(ctx: CanvasRenderingContext2D, f: Fields, logo: HTMLImageElement | null) {
+  const text = (value: string, x: number, y: number, font: string, color: string) => {
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.fillText(value, x, y, WIDTH - x - 20);
+  };
+  ctx.fillStyle = '#0b0f1a';
+  ctx.fillRect(0, 0, WIDTH, 370);
+  if (logo) ctx.drawImage(logo, 36, 100, 155, 155);
+  text('VOVINAM VIET VO DAO · CLUB UGB', 236, 110, 'bold 13px sans-serif', '#f0e620');
+  text('CARTE DE MEMBRE', 236, 134, '13px sans-serif', '#c5cbd8');
+  text(`${f.firstName || 'Prénom'} ${f.lastName || 'NOM'}`, 236, 172, 'bold 32px sans-serif', '#ffffff');
+  text(`● Ceinture ${(f.grade || '—').toLowerCase()}`, 236, 206, '15px sans-serif', '#ffffff');
+  ([['Matricule', f.number || '—', 236], ['Saison', f.season || '2026-2027', 335], ['Valide jusqu’au', f.deadline || '31/07/2027', 440]] as const).forEach(([label, value, x]) => {
+    text(label, x, 244, '12px sans-serif', '#c5cbd8');
+    text(value, x, 266, 'bold 14px monospace', '#ffffff');
+  });
+  ([['#f0e620', 0, 385], ['#cc3426', 385, 105], ['#2e3192', 490, 110]] as const).forEach(([color, x, width]) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, 359, width, 11);
+  });
 }
 
 export function Documents() {
@@ -72,25 +99,29 @@ export function Documents() {
     link.href = canvas.current.toDataURL('image/png');
     link.click();
   };
-  const field = (key: keyof Fields, label: string) => (
-    <Label text={label}><input className={inputClass} value={fields[key]} onChange={(e) => setFields({ ...fields, [key]: e.target.value })} /></Label>
-  );
   const text = content(kind, fields);
 
+  const relevant: Record<Kind, (keyof Fields)[]> = {
+    'Carte d’accès': ['firstName', 'lastName', 'grade', 'number', 'season', 'deadline'],
+    Rappel: ['firstName', 'lastName', 'month', 'amount', 'deadline'],
+    Renouvellement: ['firstName', 'lastName', 'season', 'amount', 'deadline'],
+    Règlement: ['season'], Principes: [], Programme: ['season'], Passage: ['firstName', 'lastName', 'deadline'],
+  };
+  const labels: Record<keyof Fields, string> = { firstName: 'Prénom', lastName: 'Nom', grade: 'Grade', number: 'Matricule', season: 'Saison', month: 'Mois dû', amount: 'Montant (FCFA)', deadline: kind === 'Carte d’accès' ? 'Valide jusqu’au' : 'Date limite' };
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <h1 className="text-3xl font-bold">Cartes &amp; Documents</h1>
-        <div className="flex gap-2">
+    <div className="space-y-5">
+      <div className="print:hidden">
+        <PageHeader title="Cartes & Documents" subtitle="Générez et exportez les supports officiels du club en PNG ou PDF.">
           <Button variant="outline" onClick={exportPng}>Exporter en PNG</Button>
           <Button onClick={() => window.print()}>Exporter en PDF</Button>
-        </div>
+        </PageHeader>
       </div>
-      <p className="text-xs text-ink-muted print:hidden">Pour le PDF, choisissez « Enregistrer au format PDF » dans la fenêtre d’impression.</p>
-      <div className="flex flex-wrap gap-2 print:hidden">{kinds.map((k) => <Button key={k} variant={k === kind ? 'primary' : 'outline'} onClick={() => setKind(k)}>{k}</Button>)}</div>
-      <div className="grid gap-4 lg:grid-cols-[1fr_600px]">
-        <div className="print:hidden">
-          <Card><div className="space-y-3">
+      <Tabs value={kind} onChange={setKind} items={kinds.map((k) => ({ id: k, label: k }))} />
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <Card className="space-y-4 print:hidden">
+          <h2 className="font-semibold">Contenu du document</h2>
+          {relevant[kind].includes('firstName') && (
             <Label text="Pré-remplir depuis un membre">
               <select className={inputClass} defaultValue="" onChange={(e) => {
                 const m = data.find((x) => x.id === e.target.value);
@@ -100,11 +131,16 @@ export function Documents() {
                 {data.map((m) => <option key={m.id} value={m.id}>{m.firstName} {m.lastName}</option>)}
               </select>
             </Label>
-            {field('firstName', 'Prénom')}{field('lastName', 'Nom')}{field('grade', 'Grade')}{field('number', 'Matricule')}
-            {field('season', 'Saison')}{field('month', 'Mois dû')}{field('amount', 'Montant (FCFA)')}{field('deadline', 'Date limite ou de validité')}
-          </div></Card>
-        </div>
-        <canvas ref={canvas} role="img" aria-label={[text.title, ...text.lines].join('. ')} className="w-full max-w-[600px] rounded-lg border border-line print:border-0" />
+          )}
+          {relevant[kind].map((key) => <Label key={key} text={labels[key]}><input className={inputClass} value={fields[key]} onChange={(e) => setFields({ ...fields, [key]: e.target.value })} /></Label>)}
+          <p className="text-xs text-ink-muted">L’aperçu se met à jour en direct. Pour le PDF, choisissez « Enregistrer au format PDF ».</p>
+        </Card>
+        <Card className="print:border-0 print:p-0">
+          <h2 className="mb-4 font-semibold print:hidden">Aperçu</h2>
+          <div className="rounded-md bg-sunken p-6 print:bg-transparent print:p-0">
+            <canvas ref={canvas} role="img" aria-label={[text.title, ...text.lines].join('. ')} className="mx-auto w-full max-w-[600px] rounded-lg shadow-sm print:shadow-none" />
+          </div>
+        </Card>
       </div>
     </div>
   );

@@ -1,11 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Alert, inputClass, Label } from '../components/Modal';
-import { Button, Card, StateView } from '../components/ui';
+import { FileBox } from '../components/FileBox';
+import { inputClass, Label } from '../components/Modal';
+import { Button, Card, PageHeader, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
 import { services } from '../services';
 import type { Settings as Data } from '../services/admin.types';
-import { readImage } from './readImage';
 
 const fetchSettings = () => services.settings.get();
 
@@ -13,7 +13,6 @@ export function Settings() {
   const { data, error, reload } = useLoad(fetchSettings);
   const [form, setForm] = useState<Data | null>(null);
   const [saved, setSaved] = useState(false);
-  const [failure, setFailure] = useState('');
   useEffect(() => setForm(data), [data]);
   if (error) return <StateView title={error} action={<Button onClick={reload}>Réessayer</Button>} />;
   if (!form) return <StateView title="Chargement…" />;
@@ -27,25 +26,29 @@ export function Settings() {
     await services.settings.save(form);
     setSaved(true);
   }
+  const section = (title: string, hint: string) => <><h2 className="font-semibold">{title}</h2><p className="mb-4 mt-1 text-xs text-ink-muted">{hint}</p></>;
   return (
-    <form onSubmit={submit} className="max-w-xl space-y-4">
-      <h1 className="text-3xl font-bold">Paramètres</h1>
-      <Card><div className="space-y-3"><h2 className="font-semibold">Informations du club</h2>
-        {field('clubName', 'Nom du club')}{field('currency', 'Devise')}{field('email', 'Email de contact', 'email')}{field('phone', 'Téléphone', 'tel')}
-      </div></Card>
-      <Card><div className="space-y-3"><h2 className="font-semibold">Paiement Wave</h2>
-        {field('waveHolder', 'Titulaire du compte')}{field('waveNumber', 'Numéro Wave', 'tel')}
-        <Label text="QR code Wave du club"><input className={inputClass} type="file" accept="image/png,image/jpeg" onChange={async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          try { set({ waveQr: await readImage(file) }); setFailure(''); } catch (err) { setFailure((err as Error).message); }
-        }} /></Label>
-        {form.waveQr && <img src={form.waveQr} alt="QR code Wave" className="h-32 w-32 object-contain" />}
-      </div></Card>
-      <p className="text-sm">La gestion des accès se fait dans la page <Link className="underline" to="/app/utilisateurs">Utilisateurs</Link>.</p>
-      <Alert text={failure} />
-      <Button type="submit">Enregistrer</Button>
+    <form onSubmit={submit} className="space-y-5">
+      <PageHeader title="Paramètres" subtitle="Informations générales du club et coordonnées de paiement.">
+        <Button type="submit">Enregistrer</Button>
+      </PageHeader>
       {saved && <p role="status" className="rounded-md bg-success-subtle p-3 text-sm text-success">Paramètres enregistrés.</p>}
+      <Card>
+        {section('Informations du club', 'Utilisées dans les documents et sur la vitrine.')}
+        <div className="grid gap-4 sm:grid-cols-2">{field('clubName', 'Nom du club')}{field('currency', 'Devise')}{field('email', 'Email de contact', 'email')}{field('phone', 'Téléphone', 'tel')}</div>
+      </Card>
+      <Card>
+        {section('Paiement Wave', 'Une seule source pour l’espace pratiquant, le dialogue de paiement et les relances.')}
+        <div className="grid gap-4 sm:grid-cols-2">{field('waveHolder', 'Titulaire du compte')}{field('waveNumber', 'Numéro Wave', 'tel')}</div>
+        <div className="mt-4"><FileBox title="QR code Wave du club" hint="Image affichée aux pratiquants" button="Remplacer l’image" image={form.waveQr} onImage={(waveQr) => set({ waveQr })} /></div>
+      </Card>
+      <Card>
+        {section('Rôles et comptes', 'La gestion des accès se fait dans la page Utilisateurs.')}
+        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+          <p className="text-ink-soft">Attribuer, modifier ou révoquer des rôles, approuver des demandes d’accès.</p>
+          <Link to="/app/utilisateurs" className="rounded-md border border-line-strong/70 px-4 py-2 font-semibold">Ouvrir Utilisateurs</Link>
+        </div>
+      </Card>
     </form>
   );
 }

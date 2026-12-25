@@ -23,6 +23,7 @@ export function createMockOrders(scenario: () => Scenario, delay: number, now: (
     campaigns: () => read(campaigns, []),
     orders: () => read(orders, []),
     createCampaign: async (c) => { campaigns = [{ ...c, id: `c${next++}` }, ...campaigns]; },
+    updateCampaign: async (id, data) => { campaigns = campaigns.map((c) => (c.id === id ? { ...data, id } : c)); },
     setActive: async (id, active) => { campaigns = campaigns.map((c) => (c.id === id ? { ...c, active } : c)); },
     removeCampaign: async (id) => {
       if (orders.some((o) => o.campaignId === id)) fail('Cette campagne a des commandes : désactivez-la.');

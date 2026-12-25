@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { inputClass, Label } from '../components/Modal';
-import { Button, Card, StateView } from '../components/ui';
+import { ArrowDown, ArrowUp, X } from 'lucide-react';
+import { Badge, Button, Card, PageHeader, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
 import { services } from '../services';
 import { date } from './format';
@@ -30,13 +31,14 @@ export function GradeExam() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <h1 className="text-3xl font-bold">Passage de Grade</h1>
-        <Button disabled={candidates.length === 0} onClick={() => window.print()}>Imprimer la feuille</Button>
-      </div>
-      <p className="rounded-md bg-secondary-subtle p-3 text-sm text-secondary print:hidden">Cette feuille n’est pas enregistrée : imprimez-la avant de quitter la page.</p>
       <div className="print:hidden">
-        <Card><div className="grid gap-3 sm:grid-cols-3">
+        <PageHeader title="Passage de Grade" subtitle="Composez la feuille officielle de l’examen, puis imprimez-la.">
+          <Button disabled={candidates.length === 0} onClick={() => window.print()}>Imprimer la feuille</Button>
+        </PageHeader>
+      </div>
+      <p className="rounded-md border border-secondary bg-secondary-subtle px-4 py-3 text-sm print:hidden">Cette feuille n’est pas enregistrée : elle sera perdue si vous rechargez ou quittez la page. Pensez à l’imprimer avant.</p>
+      <div className="print:hidden">
+        <Card><h2 className="mb-4 font-semibold">Configuration de l’événement</h2><div className="grid gap-4 sm:grid-cols-3">
           {field('title', 'Titre de l’examen')}{field('day', 'Date', 'date')}{field('time', 'Heure', 'time')}
           {field('place', 'Lieu')}{field('organisation', 'Organisation')}{field('examiner', 'Examinateur')}
         </div></Card>
@@ -44,32 +46,36 @@ export function GradeExam() {
       <div className="grid gap-3 md:grid-cols-2 print:hidden">
         <Card>
           <h2 className="font-semibold">Membres disponibles</h2>
-          <input className={inputClass} placeholder="Rechercher un membre…" aria-label="Rechercher" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input className={`${inputClass} mb-3`} placeholder="Rechercher un membre…" aria-label="Rechercher" value={query} onChange={(e) => setQuery(e.target.value)} />
           {available.map((m) => (
             <div key={m.id} className="flex items-center justify-between border-t border-line py-2 text-sm">
-              <span>{m.firstName} {m.lastName} · {m.grade || '—'}</span>
-              <button type="button" className="underline" onClick={() => setCandidates([...candidates, { id: m.id, target: '' }])}>Ajouter</button>
+              <span className="flex items-center gap-3 font-semibold">{m.firstName} {m.lastName}<Badge tone="neutral">{m.grade || '—'}</Badge></span>
+              <button type="button" className="font-semibold" onClick={() => setCandidates([...candidates, { id: m.id, target: '' }])}>Ajouter</button>
             </div>
           ))}
         </Card>
         <Card>
-          <h2 className="font-semibold">Candidats sélectionnés ({candidates.length})</h2>
+          <h2 className="mb-3 flex items-center justify-between font-semibold">Candidats sélectionnés<Badge tone="info">{candidates.length} candidats</Badge></h2>
           {candidates.map((c, i) => (
             <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-line py-2 text-sm">
-              <span>{i + 1}. {find(c.id)?.firstName} {find(c.id)?.lastName}</span>
+              <span className="flex items-center gap-3">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary-subtle font-mono text-xs text-secondary">{i + 1}</span>
+                <span><strong>{find(c.id)?.firstName} {find(c.id)?.lastName}</strong><span className="block text-xs text-ink-muted">Actuel : {find(c.id)?.grade || '—'}</span></span>
+              </span>
               <span className="flex items-center gap-2">
                 <input className="w-28 rounded-sm border border-line p-1" list="grades" placeholder="Grade visé" aria-label="Grade visé" value={c.target}
                   onChange={(e) => setCandidates(candidates.map((x) => (x.id === c.id ? { ...x, target: e.target.value } : x)))} />
-                <button type="button" aria-label="Monter" disabled={i === 0} onClick={() => move(i, i - 1)}>↑</button>
-                <button type="button" aria-label="Descendre" disabled={i === candidates.length - 1} onClick={() => move(i, i + 1)}>↓</button>
-                <button type="button" aria-label="Retirer" onClick={() => setCandidates(candidates.filter((x) => x.id !== c.id))}>✕</button>
+                <button type="button" aria-label="Monter" disabled={i === 0} onClick={() => move(i, i - 1)}><ArrowUp size={18} /></button>
+                <button type="button" aria-label="Descendre" disabled={i === candidates.length - 1} onClick={() => move(i, i + 1)}><ArrowDown size={18} /></button>
+                <button type="button" aria-label="Retirer" onClick={() => setCandidates(candidates.filter((x) => x.id !== c.id))}><X size={18} /></button>
               </span>
             </div>
           ))}
           <datalist id="grades">{grades.map((g) => <option key={g} value={g} />)}</datalist>
         </Card>
       </div>
-      <div className="rounded-lg border border-line bg-white p-6 text-black print:border-0">
+      <h2 className="font-semibold print:hidden">Aperçu de la feuille officielle (A4)</h2>
+      <div className="mx-auto max-w-2xl rounded-lg border border-line bg-white p-8 text-black shadow-sm print:max-w-none print:border-0 print:shadow-none">
         <div className="flex items-center gap-3"><img src="/logo.png" alt="" width={56} height={56} /><div><p className="font-bold">{info.organisation}</p><p className="text-lg">{info.title}</p></div></div>
         <p className="my-4 text-sm">Date : {date(info.day)} · Heure : {info.time || '—'} · Lieu : {info.place || '—'} · Examinateur : {info.examiner || '—'}</p>
         <table className="w-full border-collapse text-left text-sm">

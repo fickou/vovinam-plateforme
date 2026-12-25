@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { access } from '../auth/permissions';
-import { Alert, inputClass, Label, Modal } from '../components/Modal';
-import { Badge, Button, Card, StateView } from '../components/ui';
+import { Alert, inputClass, Label, Modal, ModalFooter } from '../components/Modal';
+import { RowMenu } from '../components/RowMenu';
+import { Badge, Button, PageHeader, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
 import { services } from '../services';
 import type { NewMember } from '../services/club.types';
 import type { Member, Role } from '../types';
-import { date } from './format';
+import { date, whatsappLink } from './format';
 
 const statusLabels: Record<Member['status'], string> = { active: 'Actif', new: 'Nouveau', suspended: 'Suspendu', former: 'Ancien' };
 const fetchMembers = () => services.members.list();
@@ -56,52 +57,56 @@ export function Members({ role }: { role: Role }) {
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Membres</h1>
-        <div className="flex gap-2 print:hidden">
-          <Button variant="outline" onClick={() => window.print()}>Imprimer</Button>
-          {canWrite && <Button onClick={() => { setFailure(''); setEditing('new'); }}>Ajouter un membre</Button>}
-        </div>
+    <div className="space-y-5">
+      <PageHeader title="Membres" subtitle="Fichier des pratiquants du club (données fictives)">
+        <Button variant="outline" onClick={() => window.print()}>Imprimer</Button>
+        {canWrite && <Button onClick={() => { setFailure(''); setEditing('new'); }}>Ajouter un membre</Button>}
+      </PageHeader>
+      {!canWrite && <p className="rounded-md bg-secondary-subtle px-4 py-3 text-sm text-secondary">Consultation seule : la gestion des membres est réservée aux administrateurs.</p>}
+      <div className="flex flex-wrap gap-2">
+        <Badge tone="neutral">{data.length} membres</Badge>
+        {([['active', 'success', 'actifs'], ['new', 'info', 'nouveaux'], ['suspended', 'pending', 'suspendus'], ['former', 'neutral', 'anciens']] as const).map(([key, tone, label]) =>
+          <Badge key={key} tone={tone}>{data.filter((m) => m.status === key).length} {label}</Badge>)}
       </div>
-      {!canWrite && <p className="text-sm text-ink-soft">Consultation seule : la gestion des membres est réservée aux administrateurs.</p>}
-      <p className="text-sm">{data.length} membres · {data.filter((m) => m.status === 'active').length} actifs · {data.filter((m) => m.status === 'new').length} nouveaux</p>
-      <div className="flex flex-wrap gap-2 print:hidden">
-        <input className="rounded-md border border-line px-3 py-2 text-sm" placeholder="Rechercher par nom ou téléphone…" aria-label="Rechercher" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <select className="rounded-md border border-line px-3 py-2 text-sm" aria-label="Statut" value={status} onChange={(e) => setStatus(e.target.value)}>
+      <div className="flex flex-wrap justify-between gap-3 print:hidden">
+        <input className="field w-full sm:w-72" placeholder="Rechercher par nom ou téléphone…" aria-label="Rechercher" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <select className="field" aria-label="Statut" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">Tous les statuts</option>
           {Object.entries(statusLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
       </div>
       {!editing && <Alert text={failure} />}
       {data.length === 0 ? <StateView title="Aucun membre pour le moment." /> : shown.length === 0 ? <StateView title="Aucun résultat." /> : (
-        <Card>
+        <div className="table-card">
           <div className="overflow-x-auto">
-            <table className="w-full whitespace-nowrap text-left text-sm">
-              <thead><tr className="text-ink-muted">{['Nom complet', 'Téléphone', 'Tél. tuteur', 'Grade', 'Statut', 'Adhésion'].map((h) => <th key={h} className="p-2">{h}</th>)}{canWrite && <th className="p-2 print:hidden">Actions</th>}</tr></thead>
+            <table className="data-table">
+              <thead><tr>{['Nom complet', 'Téléphone', 'Tél. tuteur', 'Grade', 'Statut', 'Adhésion'].map((h) => <th key={h}>{h}</th>)}<th className="text-right print:hidden">Actions</th></tr></thead>
               <tbody>
                 {shown.map((m) => (
-                  <tr key={m.id} className="border-t border-line">
-                    <td className="p-2 font-semibold">{m.firstName} {m.lastName}</td>
-                    <td className="p-2">{m.phone || '—'}</td><td className="p-2">{m.guardianPhone || '—'}</td><td className="p-2">{m.grade || '—'}</td>
-                    <td className="p-2"><Badge tone={m.status === 'active' ? 'success' : m.status === 'suspended' ? 'danger' : 'pending'}>{statusLabels[m.status]}</Badge></td>
-                    <td className="p-2">{date(m.joinedOn)}</td>
-                    {canWrite && (
-                      <td className="space-x-3 p-2 print:hidden">
-                        <button type="button" className="underline" onClick={() => { setFailure(''); setEditing(m); }}>Modifier</button>
-                        <button type="button" className="text-danger underline" onClick={() => remove(m)}>Supprimer</button>
-                      </td>
-                    )}
+                  <tr key={m.id}>
+                    <td>{m.firstName} {m.lastName}</td>
+                    <td>{m.phone || '—'}</td><td>{m.guardianPhone || '—'}</td>
+                    <td>{m.grade ? <Badge tone="neutral">{m.grade}</Badge> : '—'}</td>
+                    <td><Badge tone={m.status === 'active' ? 'success' : m.status === 'new' ? 'info' : m.status === 'suspended' ? 'pending' : 'neutral'}>{statusLabels[m.status]}</Badge></td>
+                    <td>{date(m.joinedOn)}</td>
+                    <td className="text-right print:hidden">
+                      {m.status === 'new' && m.phone && <a className="mr-3 font-semibold text-ink" target="_blank" rel="noopener noreferrer" href={whatsappLink(m.phone, `Bonjour ${m.firstName}, bienvenue au club Vovinam UGB.`)}>WhatsApp</a>}
+                      {canWrite && <RowMenu label={`Actions pour ${m.firstName} ${m.lastName}`} items={[
+                        { label: 'Modifier', onSelect: () => { setFailure(''); setEditing(m); } },
+                        { label: 'Supprimer', danger: true, onSelect: () => remove(m) },
+                      ]} />}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </Card>
+          <p className="table-foot">{shown.length} membre(s) · liste complète, sans pagination</p>
+        </div>
       )}
       {editing && (
-        <Modal title={current ? 'Modifier le membre' : 'Nouveau membre'} onClose={() => { setEditing(null); setFailure(''); }}>
-          <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+        <Modal title={current ? 'Modifier le membre' : 'Nouveau membre'} subtitle="Les champs marqués d’un * sont obligatoires." onClose={() => { setEditing(null); setFailure(''); }}>
+          <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
             {field('firstName', 'Prénom *')}{field('lastName', 'Nom *')}
             {field('phone', 'Téléphone', 'tel')}{field('guardianPhone', 'Téléphone du tuteur', 'tel')}
             {field('email', 'Email', 'email')}{field('birthDate', 'Date de naissance', 'date')}
@@ -112,7 +117,13 @@ export function Members({ role }: { role: Role }) {
               </select>
             </Label>
             {field('joinedOn', 'Date d’adhésion', 'date')}
-            <div className="space-y-2 sm:col-span-2"><Alert text={failure} /><Button type="submit">Enregistrer</Button></div>
+            <div className="space-y-4 sm:col-span-2">
+              <Alert text={failure} />
+              <ModalFooter>
+                <Button variant="outline" onClick={() => { setEditing(null); setFailure(''); }}>Annuler</Button>
+                <Button type="submit">Enregistrer</Button>
+              </ModalFooter>
+            </div>
           </form>
         </Modal>
       )}

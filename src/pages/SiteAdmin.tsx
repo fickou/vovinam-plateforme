@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, Card, StateView } from '../components/ui';
+import { FileBox } from '../components/FileBox';
+import { Tabs } from '../components/Tabs';
+import { Button, Card, PageHeader, StateView } from '../components/ui';
 import { services } from '../services';
 import { readImage } from './readImage';
 import { categories, type Category, type ClubEvent, type Photo, type SiteContent } from '../services/site.types';
@@ -19,14 +21,18 @@ const labels: Record<string, string> = {
   pillars: 'Piliers', quote: 'Citation', principles: 'Principes', day: 'Jour', hours: 'Horaire', place: 'Lieu',
   phone: 'Téléphone', whatsapp: 'WhatsApp', email: 'Email', question: 'Question', answer: 'Réponse',
 };
-const input = 'w-full rounded-md border border-line bg-raised px-3 py-2 text-sm';
+const input = 'field w-full';
+const long = new Set(['subtitle', 'text', 'quote', 'answer']);
 
 /** Affiche un champ par texte, quelle que soit la forme de la section. */
 function Editor({ value, name, onChange }: { value: unknown; name: string; onChange: (v: unknown) => void }) {
   if (typeof value === 'string') {
+    const wide = long.has(name);
     return (
-      <label className="block text-sm font-semibold">{labels[name] ?? name}
-        <input className={`${input} mt-1 font-normal`} value={value} onChange={(e) => onChange(e.target.value)} />
+      <label className={`block text-xs font-medium text-ink-soft ${wide ? 'sm:col-span-2' : ''}`}>{labels[name] ?? name}
+        {wide
+          ? <textarea className={`${input} mt-1.5 !h-24 py-2 font-normal`} value={value} onChange={(e) => onChange(e.target.value)} />
+          : <input className={`${input} mt-1.5 font-normal`} value={value} onChange={(e) => onChange(e.target.value)} />}
       </label>
     );
   }
@@ -34,8 +40,8 @@ function Editor({ value, name, onChange }: { value: unknown; name: string; onCha
   const entries = Object.entries(value as object).filter(([key]) => key !== 'image');
   const list = Array.isArray(value);
   return (
-    <fieldset className="space-y-3 rounded-lg border border-line p-3">
-      <legend className="px-1 font-semibold">{labels[name] ?? name}</legend>
+    <fieldset className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
+      <legend className="mb-3 font-semibold">{labels[name] ?? name}</legend>
       {entries.map(([key, child]) => (
         <Editor key={key} value={child} name={list ? `${Number(key) + 1}` : key}
           onChange={(next) => onChange(list
@@ -169,42 +175,26 @@ export function SiteAdmin() {
   }
 
   return (
-    <div className="max-w-3xl space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Site public</h1>
-        <Link to="/" className="text-sm text-secondary underline">Voir le site public</Link>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {tabs.map((t) => <Button key={t.name} variant={t.name === tab.name ? 'primary' : 'outline'} onClick={() => { setTab(t); setSaved(false); }}>{t.name}</Button>)}
-      </div>
-      {tab.name === 'Hero' && (
-        <Card>
-          <label className="block text-sm font-semibold">Image d’accueil
-            <input className={`${input} mt-1 font-normal`} type="file" accept="image/png,image/jpeg"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                setError('');
-                try {
-                  const image = await readImage(file);
-                  setSaved(false);
-                  setContent((c) => c && { ...c, hero: { ...c.hero, image } });
-                } catch (err) {
-                  setError((err as Error).message);
-                }
-              }} />
-          </label>
-          <img src={content.hero.image || '/logo.png'} alt="Aperçu" className="mt-3 h-32 object-contain" />
-        </Card>
-      )}
+    <div className="space-y-5">
+      <PageHeader title="Site Public" subtitle="Contenu de la vitrine : textes, images, horaires, contacts, galerie.">
+        <Link to="/" className="rounded-md border border-line-strong/70 bg-raised px-4 py-2 text-sm font-semibold">Voir le site public</Link>
+        {tab.keys.length > 0 && <Button onClick={save}>Enregistrer les modifications</Button>}
+      </PageHeader>
+      <Tabs value={tab.name} onChange={(name) => { setTab(tabs.find((t) => t.name === name) ?? tabs[0]); setSaved(false); }} items={tabs.map((t) => ({ id: t.name, label: t.name }))} />
+      {saved && <p role="status" className="rounded-md bg-success-subtle p-3 text-sm text-success">Modifications enregistrées.</p>}
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       {tab.name === 'Galerie' && <Gallery />}
       {tab.name === 'Événements' && <Events />}
       {tab.keys.map((key) => (
-        <Editor key={key} name={key} value={content[key]} onChange={(v) => { setSaved(false); setContent({ ...content, [key]: v }); }} />
+        <Card key={key}><Editor name={key} value={content[key]} onChange={(v) => { setSaved(false); setContent((c) => c && { ...c, [key]: v }); }} /></Card>
       ))}
-      {tab.keys.length > 0 && <Button onClick={save}>Enregistrer les modifications</Button>}
-      {saved && <p role="status" className="rounded-md bg-success-subtle p-3 text-sm text-success">Modifications enregistrées.</p>}
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {tab.name === 'Hero' && (
+        <Card>
+          <h2 className="mb-3 font-semibold">Image d’accueil</h2>
+          <FileBox title="Glissez une image ou choisissez un fichier" hint="JPG ou PNG, 2 Mo maximum" button="Choisir une image" image={content.hero.image}
+            onImage={(image) => { setSaved(false); setContent((c) => c && { ...c, hero: { ...c.hero, image } }); }} />
+        </Card>
+      )}
     </div>
   );
 }

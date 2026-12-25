@@ -2,8 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { access } from '../auth/permissions';
 import { RowMenu, type MenuItem } from '../components/RowMenu';
 import { WaveAccount } from '../components/WaveAccount';
-import { Alert, inputClass, Label, Modal } from '../components/Modal';
-import { Badge, Button, Card, StateView } from '../components/ui';
+import { Alert, inputClass, Label, Modal, ModalFooter } from '../components/Modal';
+import { Badge, Button, PageHeader, Stat, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
 import { services } from '../services';
 import { methods, type Method, type Payment } from '../services/finance.types';
@@ -97,48 +97,54 @@ export function Payments({ role }: { role: Role }) {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Paiements</h1>
-        {canWrite && <div className="flex gap-2"><Button variant="outline" onClick={() => open('wave')}>Payer avec Wave</Button><Button onClick={() => open('manual')}>Nouveau paiement</Button></div>}
+    <div className="space-y-5">
+      <PageHeader title="Paiements" subtitle="Encaissements de la saison active (données fictives)">
+        {canWrite && <><Button variant="outline" onClick={() => open('wave')}>Payer avec Wave</Button><Button onClick={() => open('manual')}>Nouveau paiement</Button></>}
+      </PageHeader>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Stat label="Encaissé (validé)" value={money(sum(valid))} hint={`${valid.length} paiement(s) validé(s)`} />
+        <Stat label="En attente de validation" value={pending.length} hint={`${money(sum(pending))} à vérifier`} />
+        <Stat label="Paiements enregistrés" value={all.length} hint="Saison active" />
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Card><p className="text-sm">Encaissé (validé)</p><p className="text-2xl font-bold">{money(sum(valid))}</p></Card>
-        <Card><p className="text-sm">En attente de validation</p><p className="text-2xl font-bold">{pending.length}</p><p className="text-xs">{money(sum(pending))}</p></Card>
-        <Card><p className="text-sm">Paiements enregistrés</p><p className="text-2xl font-bold">{all.length}</p></Card>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <input className="rounded-md border border-line px-3 py-2 text-sm" placeholder="Rechercher un membre…" aria-label="Rechercher" value={query} onChange={(e) => setQuery(e.target.value)} />
-        <select className="rounded-md border border-line px-3 py-2 text-sm" aria-label="Statut" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">Tous</option><option value="validated">Validés</option><option value="pending">En attente</option>
-        </select>
+      <div className="flex flex-wrap justify-between gap-3">
+        <input className="field w-full sm:w-72" placeholder="Rechercher un membre…" aria-label="Rechercher" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <div className="flex gap-2" role="group" aria-label="Statut">
+          {[['', 'Tous'], ['validated', 'Validés'], ['pending', 'En attente']].map(([value, label]) => (
+            <button key={value} type="button" aria-pressed={status === value} onClick={() => setStatus(value)}
+              className={`rounded-full border px-4 py-1.5 text-xs font-semibold ${status === value ? 'border-ink bg-ink text-white' : 'border-line-strong/70 bg-raised text-ink-soft'}`}>{label}</button>
+          ))}
+        </div>
       </div>
       {shown.length === 0 ? <StateView title={all.length === 0 ? 'Aucun paiement.' : 'Aucun résultat.'} /> : (
-        <Card>
+        <div className="table-card">
           <div className="overflow-x-auto">
-            <table className="w-full whitespace-nowrap text-left text-sm">
-              <thead><tr className="text-ink-muted">{['Membre', 'Type', 'Mois', 'Montant', 'Méthode', 'Date', 'Statut', 'Preuve', ''].map((h) => <th key={h} className="p-2">{h}</th>)}</tr></thead>
+            <table className="data-table">
+              <thead><tr>{['Membre', 'Type', 'Mois', 'Montant', 'Méthode', 'Date', 'Statut', 'Preuve', 'Actions'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
               <tbody>
                 {shown.map((p) => (
-                  <tr key={p.id} className="border-t border-line">
-                    <td className="p-2"><button type="button" className="font-semibold underline-offset-2 hover:underline" onClick={() => setViewing({ payment: p, mode: 'details' })}>{name(p.memberId)}</button></td>
-                    <td className="p-2">{p.type === 'monthly' ? 'Mensuelle' : 'Inscription'}</td>
-                    <td className="p-2">{p.month ? monthNames[p.month - 1] : '—'}</td>
-                    <td className="p-2">{money(p.amount)}</td><td className="p-2">{methods[p.method]}</td><td className="p-2">{date(p.date)}</td>
-                    <td className="p-2"><Badge tone={p.status === 'validated' ? 'success' : 'pending'}>{p.status === 'validated' ? 'Validé' : 'En attente'}</Badge></td>
-                    <td className="p-2">{p.proof ? <button type="button" className="underline" onClick={() => setViewing({ payment: p, mode: 'proof' })}>Voir</button> : '—'}</td>
-                    <td className="space-x-3 p-2">
-                      {canWrite && <>
-                        <button type="button" className="underline" onClick={async () => { await services.payments.setStatus(p.id, p.status === 'validated' ? 'pending' : 'validated'); reload(); }}>{p.status === 'validated' ? 'Invalider' : 'Valider'}</button>
-                        <RowMenu label={`Actions pour ${name(p.memberId)}`} items={menu(p)} />
-                      </>}
+                  <tr key={p.id}>
+                    <td><button type="button" className="hover:underline" onClick={() => setViewing({ payment: p, mode: 'details' })}>{name(p.memberId)}</button></td>
+                    <td>{p.type === 'monthly' ? 'Mensuelle' : 'Inscription'}</td>
+                    <td>{p.month ? monthNames[p.month - 1] : '—'}</td>
+                    <td className="font-mono font-bold !text-ink">{money(p.amount)}</td><td>{methods[p.method]}</td><td>{date(p.date)}</td>
+                    <td><Badge tone={p.status === 'validated' ? 'success' : 'pending'}>{p.status === 'validated' ? 'Validé' : 'En attente'}</Badge></td>
+                    <td>{p.proof ? <button type="button" className="font-semibold text-secondary" onClick={() => setViewing({ payment: p, mode: 'proof' })}>Voir</button> : '—'}</td>
+                    <td>
+                      {canWrite && (
+                        <span className="flex items-center gap-2">
+                          <button type="button" onClick={async () => { await services.payments.setStatus(p.id, p.status === 'validated' ? 'pending' : 'validated'); reload(); }}
+                            className={`h-9 w-24 rounded-md text-sm font-semibold text-ink ${p.status === 'pending' ? 'border border-line-strong/70' : ''}`}>{p.status === 'validated' ? 'Invalider' : 'Valider'}</button>
+                          <RowMenu label={`Actions pour ${name(p.memberId)}`} items={menu(p)} />
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </Card>
+          <p className="table-foot">{shown.length} paiement(s) · liste complète, sans pagination</p>
+        </div>
       )}
       {dialog && (
         <Modal title={dialog === 'wave' ? 'Payer avec Wave' : 'Nouveau paiement'} onClose={() => setDialog(null)}>
@@ -189,12 +195,14 @@ export function Payments({ role }: { role: Role }) {
               </div>
             )}
             <Alert text={failure} />
-            <div className="flex gap-2">
-              {dialog === 'wave' && step === 2 && <Button variant="outline" onClick={() => { setFailure(''); setFileName(''); setStep(1); }}>Retour</Button>}
+            <ModalFooter>
+              {dialog === 'wave' && step === 2
+                ? <Button variant="outline" onClick={() => { setFailure(''); setFileName(''); setStep(1); }}>Retour</Button>
+                : <Button variant="outline" onClick={() => setDialog(null)}>Annuler</Button>}
               {dialog === 'wave' && step === 1
                 ? <Button key="next" onClick={(e) => next(e.currentTarget.form!)}>Continuer</Button>
                 : <Button key="send" type="submit">{dialog === 'wave' ? 'Envoyer pour validation' : 'Enregistrer le paiement'}</Button>}
-            </div>
+            </ModalFooter>
           </form>
         </Modal>
       )}

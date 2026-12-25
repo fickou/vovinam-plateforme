@@ -1,3 +1,23 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body { @apply bg-app text-ink antialiased; }
+}
+
+@layer components {
+  .app-main h1 { @apply text-[28px] font-bold leading-tight tracking-tight; }
+  .field { @apply h-11 rounded-md border border-line-strong/70 bg-raised px-3 text-sm; }
+  .table-card { @apply overflow-hidden rounded-lg border border-line bg-raised; }
+  .data-table { @apply w-full whitespace-nowrap text-left text-sm; }
+  .data-table thead tr { @apply bg-sunken; }
+  .data-table th { @apply px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-ink-muted; }
+  .data-table td { @apply border-t border-line px-4 py-3 text-ink-soft; }
+  .data-table td:first-child { @apply font-semibold text-ink; }
+  .table-foot { @apply border-t border-line px-4 py-3 text-xs text-ink-muted; }
+}
+
+@media print {
+  body { background: #fff; }
+}

@@ -1,30 +1,35 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
+import {
+  Award, BarChart3, Bell, Calendar, Coins, CreditCard, FileText, Globe, Home, IdCard, Landmark, LayoutDashboard,
+  LogOut, Menu, Network, Receipt, Settings, ShoppingBag, User as UserIcon, UserPlus, Users, type LucideIcon,
+} from 'lucide-react';
 import { access, type Area } from '../auth/permissions';
+import { roleLabels } from '../auth/roles';
 import { getScenario, services, setScenario } from '../services';
 import type { Scenario } from '../services/mock';
 import type { Role, User } from '../types';
 
-type Link = { to: string; label: string; area?: Area };
-const groups: { name: string; links: Link[] }[] = [
-  { name: '', links: [{ to: '/app', label: 'Tableau de bord' }] },
+type Item = { to: string; label: string; icon: LucideIcon; area?: Area };
+const groups: { name: string; links: Item[] }[] = [
+  { name: '', links: [{ to: '/app', label: 'Tableau de bord', icon: LayoutDashboard }] },
   { name: 'Membres', links: [
-    { to: '/app/membres', label: 'Membres', area: 'club' }, { to: '/app/grades', label: 'Passage de grade', area: 'grades' },
-    { to: '/app/documents', label: 'Cartes & Documents', area: 'club' }] },
+    { to: '/app/membres', label: 'Membres', icon: Users, area: 'club' }, { to: '/app/grades', label: 'Passage de Grade', icon: Award, area: 'grades' },
+    { to: '/app/documents', label: 'Cartes & Documents', icon: IdCard, area: 'club' }] },
   { name: 'Finances', links: [
-    { to: '/app/paiements', label: 'Paiements', area: 'finance' }, { to: '/app/cotisations', label: 'Cotisations', area: 'finance' },
-    { to: '/app/depenses', label: 'Dépenses', area: 'finance' }, { to: '/app/bilan', label: 'Bilan Financier', area: 'finance' }] },
+    { to: '/app/paiements', label: 'Paiements', icon: CreditCard, area: 'finance' }, { to: '/app/cotisations', label: 'Cotisations', icon: Coins, area: 'finance' },
+    { to: '/app/depenses', label: 'Dépenses', icon: Receipt, area: 'finance' }, { to: '/app/bilan', label: 'Bilan Financier', icon: Landmark, area: 'finance' }] },
   { name: 'Organisation', links: [
-    { to: '/app/saisons', label: 'Saisons', area: 'club' }, { to: '/app/bureau', label: 'Bureau', area: 'club' },
-    { to: '/app/commandes', label: 'Commandes', area: 'orders' }] },
+    { to: '/app/saisons', label: 'Saisons', icon: Calendar, area: 'club' }, { to: '/app/bureau', label: 'Bureau', icon: Network, area: 'club' },
+    { to: '/app/commandes', label: 'Commandes', icon: ShoppingBag, area: 'orders' }] },
   { name: 'Rapports', links: [
-    { to: '/app/rapports', label: 'Rapports', area: 'finance' }, { to: '/app/analytique', label: 'Analytique', area: 'finance' },
-    { to: '/app/relances', label: 'Relances', area: 'finance' }] },
-  { name: 'Administration', links: [
-    { to: '/app/site', label: 'Site public', area: 'site' }, { to: '/app/utilisateurs', label: 'Utilisateurs', area: 'roles' },
-    { to: '/app/parametres', label: 'Paramètres', area: 'roles' }] },
-  { name: 'Mon compte', links: [{ to: '/app/mon-espace', label: 'Mon Espace' }, { to: '/app/profil', label: 'Mon Profil' }, { to: '/app/design', label: 'Design system' }] },
+    { to: '/app/rapports', label: 'Rapports', icon: FileText, area: 'finance' }, { to: '/app/analytique', label: 'Analytique', icon: BarChart3, area: 'finance' },
+    { to: '/app/relances', label: 'Relances', icon: Bell, area: 'finance' }] },
+  { name: 'Admin', links: [
+    { to: '/app/utilisateurs', label: 'Utilisateurs', icon: UserPlus, area: 'roles' }, { to: '/app/site', label: 'Site Public', icon: Globe, area: 'site' },
+    { to: '/app/parametres', label: 'Paramètres', icon: Settings, area: 'roles' }] },
 ];
+const account: Item[] = [{ to: '/app/mon-espace', label: 'Mon Espace', icon: Home }, { to: '/app/profil', label: 'Mon Profil', icon: UserIcon }];
 const roles: Role[] = ['super_admin', 'admin', 'treasurer', 'coach', 'member'];
 const scenarios: Scenario[] = ['normal', 'empty', 'loading', 'error'];
 
@@ -35,37 +40,51 @@ export function AppLayout({ user, onUser }: { user: User; onUser: (u: User | nul
     .map((g) => ({ ...g, links: g.links.filter((l) => (l.to !== '/app' || user.role !== 'member') && (!l.area || access(user.role, l.area) !== 'none')) }))
     .filter((g) => g.links.length > 0);
 
+  const item = ({ to, label, icon: Icon }: Item) => (
+    <NavLink key={to} to={to} end onClick={() => setOpen(false)}
+      className={({ isActive }) => `flex items-center gap-3 rounded-md px-3 py-2 text-sm ${isActive ? 'bg-white/10 font-semibold text-white' : 'text-line-strong hover:bg-white/5'}`}>
+      <Icon size={20} strokeWidth={1.6} aria-hidden="true" />{label}
+    </NavLink>
+  );
+
   return (
-    <div className="min-h-screen bg-app text-ink md:flex">
-      <aside className="print:hidden bg-sidebar p-4 text-white md:min-h-screen md:w-60">
-        <div className="flex items-center justify-between">
-          <span className="flex items-center gap-2 font-display text-xl">
-            <img src="/logo.png" alt="" width={40} height={40} />
-            Vovinam UGB
-          </span>
-          <button type="button" className="md:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>Menu</button>
-        </div>
-        <nav className={`${open ? 'flex' : 'hidden'} mt-6 flex-col gap-1 md:flex`}>
+    <div className="min-h-screen lg:flex">
+      <div className="flex items-center justify-between bg-sidebar px-4 py-3 text-white lg:hidden print:hidden">
+        <span className="flex items-center gap-2 font-semibold"><img src="/logo.png" alt="" width={32} height={32} />Vovinam UGB</span>
+        <button type="button" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><Menu /></button>
+      </div>
+      <aside className={`${open ? 'flex' : 'hidden'} flex-col bg-sidebar p-4 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:overflow-y-auto print:hidden`}>
+        <p className="mb-6 hidden items-center gap-3 px-3 pt-2 font-semibold lg:flex"><img src="/logo.png" alt="" width={32} height={32} />Vovinam UGB</p>
+        <nav className="flex flex-col gap-0.5">
           {visible.map((g) => (
-            <div key={g.name} className="flex flex-col gap-1">
-              {g.name && <p className="mt-3 px-3 text-xs uppercase tracking-wider text-ink-muted">{g.name}</p>}
-              {g.links.map((l) => (
-                <NavLink key={l.to} to={l.to} end onClick={() => setOpen(false)}
-                  className={({ isActive }) => `rounded-md px-3 py-2 text-sm ${isActive ? 'bg-white/10' : 'text-line-strong'}`}>
-                  {l.label}
-                </NavLink>
-              ))}
+            <div key={g.name} className="flex flex-col gap-0.5">
+              {g.name && <p className="px-3 pt-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">{g.name}</p>}
+              {g.links.map(item)}
             </div>
           ))}
         </nav>
+        <div className="mt-auto flex flex-col gap-0.5 border-t border-white/10 pt-3">
+          {account.map(item)}
+          <div className="flex items-center gap-3 px-3 pt-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-semibold">{user.firstName[0]}{user.lastName[0]}</span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">{user.firstName} {user.lastName}</p>
+              <p className="text-xs text-line-strong">{roleLabels[user.role]}</p>
+            </div>
+            <button type="button" aria-label="Se déconnecter" title="Se déconnecter" onClick={async () => { await services.auth.signOut(); onUser(null); }}><LogOut size={18} /></button>
+          </div>
+        </div>
       </aside>
-      <div className="flex-1">
-        <div className="print:hidden flex flex-wrap items-center gap-3 border-b border-line bg-sunken px-4 py-2 text-xs">
-          <strong>Données fictives</strong>
+      <main className="app-main min-w-0 flex-1 p-4 md:p-10">
+        <div className="mx-auto max-w-[1100px]"><Outlet key={`${scenario}-${user.role}`} /></div>
+      </main>
+      <details className="fixed bottom-3 right-3 z-30 rounded-md border border-line bg-raised px-3 py-2 text-xs shadow-lg print:hidden">
+        <summary className="cursor-pointer font-semibold">Démo</summary>
+        <div className="mt-2 flex flex-col gap-2">
           <label>Rôle{' '}
             <select className="rounded-sm border border-line-strong p-1" value={user.role}
               onChange={async (e) => onUser(await services.auth.switchRole(e.target.value as Role))}>
-              {roles.map((r) => <option key={r}>{r}</option>)}
+              {roles.map((r) => <option key={r} value={r}>{roleLabels[r]}</option>)}
             </select>
           </label>
           <label>État{' '}
@@ -74,14 +93,8 @@ export function AppLayout({ user, onUser }: { user: User; onUser: (u: User | nul
               {scenarios.map((s) => <option key={s}>{s}</option>)}
             </select>
           </label>
-          <span className="ml-auto">{user.firstName} {user.lastName}</span>
-          <button type="button" className="font-semibold underline"
-            onClick={async () => { await services.auth.signOut(); onUser(null); }}>
-            Se déconnecter
-          </button>
         </div>
-        <main className="p-4 md:p-8"><Outlet key={`${scenario}-${user.role}`} /></main>
-      </div>
+      </details>
     </div>
   );
 }
