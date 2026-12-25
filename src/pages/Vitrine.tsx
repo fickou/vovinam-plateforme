@@ -14,6 +14,8 @@ const shapes = [
 const sections = [['apropos', 'À propos'], ['philosophie', 'Philosophie'], ['horaires', 'Horaires'], ['galerie', 'Galerie'], ['contact', 'Contact']];
 const wrap = 'mx-auto max-w-6xl px-5 py-16';
 const title = 'font-display text-4xl font-light md:text-5xl';
+const Eyebrow = ({ children }: { children: string }) => <p className="mb-4 text-[11px] font-semibold uppercase tracking-widest text-[#8a6a10]">{children}</p>;
+const Stripes = () => <span aria-hidden="true" className="absolute inset-y-0 right-6 flex gap-1"><i className="w-1 bg-vitrine-gold" /><i className="w-1 bg-brand" /></span>;
 
 export function Vitrine() {
   const [data, setData] = useState<{ c: SiteContent; photos: Photo[] } | null>(null);
@@ -38,13 +40,15 @@ export function Vitrine() {
 
   return (
     <div className="scroll-smooth bg-vitrine-page font-vitrine text-ink">
-      <header className="sticky top-0 z-10 border-t-4 border-vitrine-deep bg-vitrine-page/95 shadow-sm">
+      <header className="sticky top-0 z-10 bg-vitrine-page/95 shadow-sm">
+        <div className="relative h-1.5 bg-vitrine-deep"><Stripes /></div>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3">
           <a href="#accueil" className="flex items-center gap-2 font-display text-lg">
             <img src="/logo.png" alt="" width={36} height={36} /> Vovinam UGB
           </a>
           <button type="button" className="md:hidden" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu</button>
           <nav className={`${menu ? 'flex' : 'hidden'} w-full flex-col gap-3 text-sm md:flex md:w-auto md:flex-row md:items-center md:gap-6`}>
+            <a href="#accueil" className="border-b-2 border-vitrine-gold font-semibold">Accueil</a>
             {sections.map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>{label}</a>)}
             <Link to="/connexion" className="rounded-md bg-brand px-4 py-2 font-semibold text-white">Espace Membre</Link>
           </nav>
@@ -54,7 +58,9 @@ export function Vitrine() {
       <section id="accueil" className={`${wrap} grid items-center gap-8 md:grid-cols-[3fr_2fr]`}>
         <div className="space-y-5">
           <p className="text-xs uppercase tracking-widest text-ink-soft">{c.hero.badge}</p>
-          <h1 className="font-display text-5xl font-light text-secondary md:text-8xl">{c.hero.title}</h1>
+          <h1 className="font-display text-6xl font-light leading-none md:text-8xl">
+            <span className="block text-secondary">{c.hero.title.split(' ')[0]}</span>{c.hero.title.split(' ').slice(1).join(' ')}
+          </h1>
           <p className="max-w-md text-ink-soft">{c.hero.subtitle}</p>
           <div className="flex flex-wrap gap-3">
             <a className="rounded-md bg-brand px-5 py-3 text-sm font-semibold text-white" href={safeUrl(c.hero.primaryLink)}>{c.hero.primaryLabel}</a>
@@ -64,10 +70,11 @@ export function Vitrine() {
         <img src={c.hero.image || '/logo.png'} alt="Logo du club" className="mx-auto w-full max-w-sm" />
       </section>
 
-      <div className="bg-vitrine-deep text-white">
-        <dl className="mx-auto flex max-w-6xl flex-wrap gap-10 px-5 py-5">
+      <div className="relative bg-vitrine-deep text-white">
+        <Stripes />
+        <dl className="mx-auto flex max-w-6xl flex-wrap gap-y-3 divide-x divide-white/15 px-5 py-5">
           {c.stats.map((s) => (
-            <div key={s.label} className="flex items-baseline gap-2">
+            <div key={s.label} className="flex items-baseline gap-3 pr-10 pl-6 first:pl-0">
               <dt className="order-2 text-xs">{s.label}</dt><dd className="font-display text-3xl">{s.value}</dd>
             </div>
           ))}
@@ -76,7 +83,8 @@ export function Vitrine() {
 
       <section id="apropos" className="bg-raised">
         <div className={`${wrap} grid gap-8 md:grid-cols-2`}>
-          <div className="space-y-4"><h2 className={title}>{c.about.title}</h2><p className="text-ink-soft">{c.about.text}</p></div>
+          <div className="space-y-4"><div><Eyebrow>À propos</Eyebrow>
+            <h2 className={title}>{c.about.title.split(' une ')[0]}{c.about.title.includes(' une ') && <> une <span className="text-secondary">{c.about.title.split(' une ')[1]}</span></>}</h2></div><p className="text-ink-soft">{c.about.text}</p></div>
           <ol className="divide-y divide-line">
             {c.about.pillars.map((p, i) => (
               <li key={p.title} className="grid grid-cols-[2rem_1fr] gap-x-3 py-4">
@@ -90,10 +98,14 @@ export function Vitrine() {
 
       <section id="philosophie" className="bg-vitrine-sand">
         <div className={wrap}>
-          <blockquote className="text-center font-display text-3xl font-light">« {c.philosophy.quote} »</blockquote>
-          <ol className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-5">
+          <div className="text-center">
+            <Eyebrow>Philosophie</Eyebrow>
+            <p aria-hidden="true" className="font-display text-6xl leading-none text-vitrine-gold">“</p>
+            <blockquote className="font-display text-3xl font-light">{c.philosophy.quote}</blockquote>
+          </div>
+          <ol className="mt-14 grid grid-cols-2 gap-y-6 sm:grid-cols-5 lg:grid-cols-10">
             {c.philosophy.principles.map((p, i) => (
-              <li key={i} className="border-t border-line-strong pt-2">
+              <li key={i} className="border-l border-t border-line-strong/60 px-2 pt-3">
                 <span className="font-display text-2xl text-vitrine-gold">{String(i + 1).padStart(2, '0')}</span>
                 <p className="text-sm">{p}</p>
               </li>
@@ -104,10 +116,12 @@ export function Vitrine() {
 
       <section id="horaires" className="bg-vitrine-tint">
         <div className={wrap}>
+          <Eyebrow>Horaires</Eyebrow>
           <h2 className={title}>Venez vous <span className="text-secondary">entraîner</span></h2>
-          <ul className="mt-8 grid gap-6 md:grid-cols-3">
+          <ul className="mt-8 grid gap-y-8 md:grid-cols-3 md:divide-x md:divide-line-strong/60">
             {c.schedule.map((s, i) => (
-              <li key={i} className="border-t-2 border-brand pt-3">
+              <li key={i} className="md:px-6 md:first:pl-0">
+                <span aria-hidden="true" className="mb-4 block h-0.5 w-8 bg-brand" />
                 <h3 className="font-display text-4xl font-light">{s.day}</h3>
                 <p className="mt-2 font-semibold">{s.hours}</p><p className="text-sm text-ink-soft">{s.place}</p>
               </li>
@@ -117,13 +131,16 @@ export function Vitrine() {
       </section>
 
       <section id="galerie" className={wrap}>
-        <h2 className={title}>Le club <span className="text-secondary">en images</span></h2>
-        <div className="my-6 flex flex-wrap gap-2">
+        <Eyebrow>Galerie</Eyebrow>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <h2 className={title}>Le club <span className="text-secondary">en images</span></h2>
+          <div className="flex flex-wrap gap-2">
           {(['Toutes', ...categories] as const).map((name) => (
             <button key={name} type="button" aria-pressed={filter === name}
               className={`rounded-full border px-4 py-1 text-sm ${filter === name ? 'border-vitrine-deep bg-vitrine-deep text-white' : 'border-line-strong'}`}
               onClick={() => { setFilter(name); setCount(6); }}>{name}</button>
           ))}
+          </div>
         </div>
         {shown.length === 0 ? <StateView title="Aucune photo pour le moment." /> : (
           <ul className="gap-4 sm:columns-2 md:columns-3">
@@ -140,22 +157,28 @@ export function Vitrine() {
 
       <section id="contact" className={`${wrap} grid gap-10 md:grid-cols-2`}>
         <div className="space-y-4">
-          <h2 className={title}>Rejoignez-nous</h2>
-          <p className="text-ink-soft">Écrivez-nous sur WhatsApp pour une première séance ou toute question.</p>
-          <a className="inline-block rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white" href={whatsapp}>Contacter sur WhatsApp</a>
+          <div><Eyebrow>Contact</Eyebrow><h2 className="font-display text-5xl font-light md:text-7xl">Rejoignez-<span className="block text-secondary">nous</span></h2></div>
+          <p className="max-w-xs text-ink-soft">Écrivez-nous sur WhatsApp pour une première séance ou toute question.</p>
+          <a className="flex h-32 w-32 flex-col items-center justify-center rounded-full bg-brand p-3 text-center text-xs font-semibold text-white ring-4 ring-brand/20" href={whatsapp}><span aria-hidden="true" className="text-xl">↗</span>Contacter sur WhatsApp</a>
           <p className="text-sm text-ink-soft">{c.contact.phone} · {c.contact.email}<br />{c.contact.place}</p>
         </div>
         <div className="divide-y divide-line">
           {c.faq.map((f) => (
-            <details key={f.question} className="py-4">
-              <summary className="cursor-pointer font-semibold">{f.question}</summary>
+            <details key={f.question} className="group py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg">{f.question}<span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line-strong group-open:rotate-45">+</span></summary>
               <p className="pt-2 text-sm text-ink-soft">{f.answer}</p>
             </details>
           ))}
         </div>
       </section>
 
-      <footer className="bg-vitrine-deep px-5 py-8 text-center text-sm text-white">© Vovinam Viet Vo Dao Club UGB · {c.contact.place}</footer>
+      <footer className="relative bg-vitrine-deep px-5 py-10 text-white">
+        <Stripes />
+        <div className="mx-auto max-w-6xl">
+          <p className="flex items-center gap-3 font-display text-4xl font-light"><img src="/logo.png" alt="" width={44} height={44} />Vovinam <span className="text-vitrine-gold">UGB</span></p>
+          <div className="mt-8 flex flex-wrap justify-between gap-3 border-t border-white/15 pt-4 text-xs text-white/80"><p>© Vovinam Viet Vo Dao Club UGB</p><p>{c.contact.place}</p></div>
+        </div>
+      </footer>
     </div>
   );
 }
