@@ -32,3 +32,16 @@ export function balance(seasonId: string, payments: Payment[], operations: Opera
   }
   return { byCategory, income, expense, net: income - expense };
 }
+
+export function monthly(season: Season, payments: Payment[], operations: Operation[]) {
+  let cumulated = 0;
+  return seasonMonths(season.start, season.end).map((month) => {
+    const inMonth = (iso: string) => Number(iso.slice(5, 7)) === month;
+    const ops = operations.filter((o) => o.seasonId === season.id && inMonth(o.date));
+    const income = payments.filter((p) => p.seasonId === season.id && p.status === 'validated' && inMonth(p.date)).reduce((s, p) => s + p.amount, 0)
+      + ops.filter((o) => o.kind === 'income').reduce((s, o) => s + o.amount, 0);
+    const expense = ops.filter((o) => o.kind === 'expense').reduce((s, o) => s + o.amount, 0);
+    cumulated += income - expense;
+    return { month, income, expense, net: income - expense, cumulated };
+  });
+}

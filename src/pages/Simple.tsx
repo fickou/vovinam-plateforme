@@ -1,12 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Badge, Button, Card } from '../components/ui';
-
-export const Dashboard = () => (
-  <div className="space-y-3">
-    <h1 className="text-3xl font-bold">Tableau de bord</h1>
-    <Card>L’écran P07 sera réalisé au lot 7.</Card>
-  </div>
-);
+import { Badge, Button } from '../components/ui';
 
 export const Design = () => (
   <div className="space-y-4">

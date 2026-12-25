@@ -1,15 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { roleLabels } from '../auth/roles';
 import { Alert, inputClass, Label } from '../components/Modal';
 import { Button, Card, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
 import { services } from '../services';
 import type { Profile as Data } from '../services/club.types';
+import type { Role } from '../types';
 import { readImage } from './readImage';
 
 const fetchProfile = () => services.me.profile();
-const roleLabels: Record<string, string> = { super_admin: 'Super administrateur', admin: 'Administrateur', treasurer: 'Trésorier', coach: 'Entraîneur', member: 'Pratiquant' };
 
-export function Profile({ role }: { role: string }) {
+export function Profile({ role }: { role: Role }) {
   const { data, error, reload } = useLoad(fetchProfile);
   const [form, setForm] = useState<Data | null>(null);
   const [saved, setSaved] = useState(false);

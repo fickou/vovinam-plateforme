@@ -1,5 +1,6 @@
 import { Badge, Button, Card, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
+import { WaveAccount } from '../components/WaveAccount';
 import { services } from '../services';
 import { money, monthNames, seasonMonths } from './format';
 
@@ -41,7 +42,8 @@ export function MySpace() {
       </Card>
       <Card>
         <h2 className="font-semibold">Payer par Wave</h2>
-        <p className="text-sm">Compte du club (démo) : 77 000 00 00. Après paiement, envoyez votre justificatif au club.</p>
+        <WaveAccount />
+        <p className="mt-2 text-sm">Après paiement, envoyez votre justificatif au club.</p>
       </Card>
     </div>
   );

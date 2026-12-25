@@ -1,5 +1,6 @@
 import type { Role, User } from '../../types';
 import type { Services } from '../contracts';
+import { createMockAdmin } from './admin';
 import { createMockClub } from './club';
 import { createMockFinance } from './finance';
 import { createMockOrders } from './orders';
@@ -33,9 +34,11 @@ export function createMockServices(scenario: () => Scenario, delay = 300): Servi
 
   const club = createMockClub(scenario, delay, () => (role ? user(role) : null));
   const finance = createMockFinance(scenario, delay);
+  const admin = createMockAdmin(scenario, delay, () => (role ? user(role) : null));
   const rule = (message: string) => { throw { code: 'rule', message }; };
 
   return {
+    users: admin.users, settings: admin.settings,
     payments: finance.payments, operations: finance.operations, cotisations: finance.cotisations, reminders: finance.reminders,
     members: { ...club.members, remove: async (id) => { if (finance.hasMember(id)) rule('Ce membre a des paiements : passez-le au statut « Ancien ».'); await club.members.remove(id); } },
     seasons: { ...club.seasons, remove: async (id) => { if (finance.hasSeason(id)) rule('Cette saison a des écritures.'); await club.seasons.remove(id); } },
@@ -64,6 +67,7 @@ export function createMockServices(scenario: () => Scenario, delay = 300): Servi
         if (request.email.trim().toLowerCase() === 'erreur@demo.sn') {
           throw { code: 'mock_error', message: 'La demande n’a pas pu être envoyée. Réessayez.' };
         }
+        admin.addRequest(request);
       },
       setPassword: async () => { await wait(); },
       switchRole: async (next) => { save(next); return user(next); },

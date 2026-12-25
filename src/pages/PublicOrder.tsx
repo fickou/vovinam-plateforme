@@ -63,9 +63,15 @@ export function PublicOrder() {
                   {c.sizes.map((s) => <option key={s}>{s}</option>)}
                 </select>
               </Label>
-              <Label text="Quantité (1 à 10)"><input className={inputClass} type="number" min={1} max={10} step={1} required value={quantity} onChange={(e) => setQuantity(Number(e.target.value))} /></Label>
+              <div className="text-sm font-semibold">Quantité (1 à 10)
+                <div className="mt-1 flex items-center gap-3">
+                  <Button variant="outline" aria-label="Diminuer" disabled={quantity <= 1} onClick={() => setQuantity(quantity - 1)}>−</Button>
+                  <span aria-live="polite">{quantity}</span>
+                  <Button variant="outline" aria-label="Augmenter" disabled={quantity >= 10} onClick={() => setQuantity(quantity + 1)}>+</Button>
+                </div>
+              </div>
               <Label text="Remarques (facultatif)"><textarea className={inputClass} name="notes" maxLength={500} /></Label>
-              <p className="text-lg">Total : <strong>{money(c.price * Math.min(10, Math.max(0, quantity)))}</strong></p>
+              <p className="text-lg">Total : <strong>{money(c.price * quantity)}</strong></p>
               <Alert text={failure} />
               <Button type="submit" disabled={busy}>Confirmer la commande</Button>
             </form>

@@ -5,23 +5,25 @@ import { getScenario, services, setScenario } from '../services';
 import type { Scenario } from '../services/mock';
 import type { Role, User } from '../types';
 
-const links: { to: string; label: string; area?: Area }[] = [
-  { to: '/app', label: 'Tableau de bord' },
-  { to: '/app/membres', label: 'Membres', area: 'club' },
-  { to: '/app/saisons', label: 'Saisons', area: 'club' },
-  { to: '/app/bureau', label: 'Bureau', area: 'club' },
-  { to: '/app/grades', label: 'Passage de grade', area: 'grades' },
-  { to: '/app/documents', label: 'Cartes & Documents', area: 'club' },
-  { to: '/app/commandes', label: 'Commandes', area: 'orders' },
-  { to: '/app/paiements', label: 'Paiements', area: 'finance' },
-  { to: '/app/cotisations', label: 'Cotisations', area: 'finance' },
-  { to: '/app/depenses', label: 'Dépenses', area: 'finance' },
-  { to: '/app/bilan', label: 'Bilan', area: 'finance' },
-  { to: '/app/relances', label: 'Relances', area: 'finance' },
-  { to: '/app/mon-espace', label: 'Mon Espace' },
-  { to: '/app/profil', label: 'Mon Profil' },
-  { to: '/app/site', label: 'Site public', area: 'site' },
-  { to: '/app/design', label: 'Design system' },
+type Link = { to: string; label: string; area?: Area };
+const groups: { name: string; links: Link[] }[] = [
+  { name: '', links: [{ to: '/app', label: 'Tableau de bord' }] },
+  { name: 'Membres', links: [
+    { to: '/app/membres', label: 'Membres', area: 'club' }, { to: '/app/grades', label: 'Passage de grade', area: 'grades' },
+    { to: '/app/documents', label: 'Cartes & Documents', area: 'club' }] },
+  { name: 'Finances', links: [
+    { to: '/app/paiements', label: 'Paiements', area: 'finance' }, { to: '/app/cotisations', label: 'Cotisations', area: 'finance' },
+    { to: '/app/depenses', label: 'Dépenses', area: 'finance' }, { to: '/app/bilan', label: 'Bilan Financier', area: 'finance' }] },
+  { name: 'Organisation', links: [
+    { to: '/app/saisons', label: 'Saisons', area: 'club' }, { to: '/app/bureau', label: 'Bureau', area: 'club' },
+    { to: '/app/commandes', label: 'Commandes', area: 'orders' }] },
+  { name: 'Rapports', links: [
+    { to: '/app/rapports', label: 'Rapports', area: 'finance' }, { to: '/app/analytique', label: 'Analytique', area: 'finance' },
+    { to: '/app/relances', label: 'Relances', area: 'finance' }] },
+  { name: 'Administration', links: [
+    { to: '/app/site', label: 'Site public', area: 'site' }, { to: '/app/utilisateurs', label: 'Utilisateurs', area: 'roles' },
+    { to: '/app/parametres', label: 'Paramètres', area: 'roles' }] },
+  { name: 'Mon compte', links: [{ to: '/app/mon-espace', label: 'Mon Espace' }, { to: '/app/profil', label: 'Mon Profil' }, { to: '/app/design', label: 'Design system' }] },
 ];
 const roles: Role[] = ['super_admin', 'admin', 'treasurer', 'coach', 'member'];
 const scenarios: Scenario[] = ['normal', 'empty', 'loading', 'error'];
@@ -29,7 +31,9 @@ const scenarios: Scenario[] = ['normal', 'empty', 'loading', 'error'];
 export function AppLayout({ user, onUser }: { user: User; onUser: (u: User | null) => void }) {
   const [scenario, setLocal] = useState(getScenario());
   const [open, setOpen] = useState(false);
-  const visible = links.filter((l) => !l.area || access(user.role, l.area) !== 'none');
+  const visible = groups
+    .map((g) => ({ ...g, links: g.links.filter((l) => (l.to !== '/app' || user.role !== 'member') && (!l.area || access(user.role, l.area) !== 'none')) }))
+    .filter((g) => g.links.length > 0);
 
   return (
     <div className="min-h-screen bg-app text-ink md:flex">
@@ -42,11 +46,16 @@ export function AppLayout({ user, onUser }: { user: User; onUser: (u: User | nul
           <button type="button" className="md:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>Menu</button>
         </div>
         <nav className={`${open ? 'flex' : 'hidden'} mt-6 flex-col gap-1 md:flex`}>
-          {visible.map((l) => (
-            <NavLink key={l.to} to={l.to} end onClick={() => setOpen(false)}
-              className={({ isActive }) => `rounded-md px-3 py-2 text-sm ${isActive ? 'bg-white/10' : 'text-line-strong'}`}>
-              {l.label}
-            </NavLink>
+          {visible.map((g) => (
+            <div key={g.name} className="flex flex-col gap-1">
+              {g.name && <p className="mt-3 px-3 text-xs uppercase tracking-wider text-ink-muted">{g.name}</p>}
+              {g.links.map((l) => (
+                <NavLink key={l.to} to={l.to} end onClick={() => setOpen(false)}
+                  className={({ isActive }) => `rounded-md px-3 py-2 text-sm ${isActive ? 'bg-white/10' : 'text-line-strong'}`}>
+                  {l.label}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
       </aside>
