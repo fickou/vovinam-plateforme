@@ -1,5 +1,7 @@
+import { MobileList } from '../components/MobileList';
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
+import { RowMenu } from '../components/RowMenu';
 import { Pencil, Trash2 } from 'lucide-react';
 import { Tabs } from '../components/Tabs';
 import { access } from '../auth/permissions';
@@ -93,7 +95,7 @@ export function Orders({ role }: { role: Role }) {
     <div className="space-y-5">
       <PageHeader title="Commandes & Campagnes" subtitle="Achats groupés (kimonos, équipements) ouverts par lien public." add={canWrite ? { label: 'Nouvelle campagne', onClick: () => show('new') } : undefined} />
       {!canWrite && <p className="rounded-md bg-secondary-subtle px-4 py-3 text-sm text-secondary">Consultation seule.</p>}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Stat label="Campagnes" value={campaigns.length} hint={`${campaigns.filter((c) => c.active && c.deadline >= today()).length} active(s)`} />
         <Stat label="Commandes" value={orders.length} hint="Toutes campagnes" />
         <Stat label="Chiffre d’affaires" value={money(sales)} hint="Total des commandes" />
@@ -143,7 +145,7 @@ export function Orders({ role }: { role: Role }) {
         )
       ) : (
         <>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 max-sm:flex-col">
             <select className="field" aria-label="Campagne" value={filter} onChange={(e) => setFilter(e.target.value)}>
               <option value="">Toutes les campagnes</option>
               {campaigns.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
@@ -151,27 +153,39 @@ export function Orders({ role }: { role: Role }) {
             <Button variant="outline" disabled={shown.length === 0} onClick={exportCsv}>Exporter en CSV</Button>
           </div>
           {shown.length === 0 ? <StateView title="Aucune commande." /> : (
-            <div className="table-card">
-              <div className="overflow-x-auto">
-                <table className="data-table">
-                  <thead><tr>{['Acheteur', 'Téléphone', 'Campagne', 'Taille', 'Qté', 'Total', 'Statut', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
-                  <tbody>
-                    {shown.map((o) => (
-                      <tr key={o.id}>
-                        <td>{o.firstName} {o.lastName}</td><td>{o.phone}</td><td>{title(o.campaignId)}</td>
-                        <td>{o.size}</td><td>{o.quantity}</td><td>{money(o.unitPrice * o.quantity)}</td>
-                        <td>
-                          {canWrite ? (
-                            <select aria-label="Statut" className="rounded-sm border border-line p-1" value={o.status} onChange={(e) => run(() => services.orders.setStatus(o.id, e.target.value as OrderStatus))}>
-                              {Object.entries(orderStatuses).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-                            </select>
-                          ) : orderStatuses[o.status]}
-                        </td>
-                        <td>{canWrite && <button type="button" className="text-danger underline" onClick={() => { if (window.confirm('Supprimer cette commande ?')) run(() => services.orders.removeOrder(o.id)); }}>Supprimer</button>}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            <div>
+              <MobileList items={shown.map((o) => ({
+  key: o.id, title: `${o.firstName} ${o.lastName}`,
+  aside: <Badge tone={o.status === 'pending' ? 'pending' : o.status === 'paid' ? 'info' : 'success'}>{orderStatuses[o.status]}</Badge>,
+  lines: [`${o.phone} · ${title(o.campaignId)} · ${o.size} × ${o.quantity}`],
+  big: money(o.unitPrice * o.quantity),
+  actions: canWrite && <RowMenu label={`Actions pour ${o.firstName} ${o.lastName}`} items={[
+    ...Object.entries(orderStatuses).filter(([k]) => k !== o.status).map(([k, v]) => ({ label: `Marquer « ${v} »`, onSelect: () => run(() => services.orders.setStatus(o.id, k as OrderStatus)) })),
+    { label: 'Supprimer', danger: true, onSelect: () => { if (window.confirm('Supprimer cette commande ?')) run(() => services.orders.removeOrder(o.id)); } },
+  ]} />,
+}))} />
+              <div className="table-card max-sm:hidden">
+                <div className="overflow-x-auto">
+                  <table className="data-table">
+                    <thead><tr>{['Acheteur', 'Téléphone', 'Campagne', 'Taille', 'Qté', 'Total', 'Statut', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                    <tbody>
+                      {shown.map((o) => (
+                        <tr key={o.id}>
+                          <td>{o.firstName} {o.lastName}</td><td>{o.phone}</td><td>{title(o.campaignId)}</td>
+                          <td>{o.size}</td><td>{o.quantity}</td><td>{money(o.unitPrice * o.quantity)}</td>
+                          <td>
+                            {canWrite ? (
+                              <select aria-label="Statut" className="rounded-sm border border-line p-1" value={o.status} onChange={(e) => run(() => services.orders.setStatus(o.id, e.target.value as OrderStatus))}>
+                                {Object.entries(orderStatuses).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                              </select>
+                            ) : orderStatuses[o.status]}
+                          </td>
+                          <td>{canWrite && <button type="button" className="text-danger underline" onClick={() => { if (window.confirm('Supprimer cette commande ?')) run(() => services.orders.removeOrder(o.id)); }}>Supprimer</button>}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}

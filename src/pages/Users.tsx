@@ -1,3 +1,5 @@
+import { Trash2 } from 'lucide-react';
+import { MobileList } from '../components/MobileList';
 import { useState, type FormEvent } from 'react';
 import { assignableRoles, roleLabels } from '../auth/roles';
 import { Tabs } from '../components/Tabs';
@@ -58,40 +60,57 @@ export function Users({ user }: { user: User }) {
       {!editing && <Alert text={failure} />}
       {notice && <p role="status" className="rounded-md bg-success-subtle p-3 text-sm text-success">{notice}</p>}
       {tab === 'requests' && data.requests.length === 0 ? <StateView title="Aucune demande en attente." /> : (
-        <div className="table-card">
-          <div className="overflow-x-auto">
-            {tab === 'accounts' ? (
-              <table className="data-table">
-                <thead><tr>{['Nom', 'Email', 'Rôle', 'Créé le', 'Actions'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
-                <tbody>{data.accounts.map((a) => (
-                  <tr key={a.id}>
-                    <td><span className="flex items-center gap-2">{a.firstName} {a.lastName}{a.id === user.id && <Badge tone="success">Vous</Badge>}</span></td>
-                    <td>{a.email}</td><td><Badge tone={tone(a.role)}>{roleLabels[a.role]}</Badge></td><td>{date(a.createdAt)}</td>
-                    <td className="text-right">
-                      {a.id === user.id ? <span className="text-xs text-ink-muted">Votre compte</span> : roles.includes(a.role) && (
-                        <span className="inline-flex gap-2">
-                          <Button variant="outline" onClick={() => { setFailure(''); setEditing(a); }}>Modifier le rôle</Button>
-                          {a.role !== 'member' && <Button variant="outline" onClick={() => { if (window.confirm(`${a.firstName} ${a.lastName} perdra son rôle « ${roleLabels[a.role]} ». Révoquer ?`)) run(() => services.users.changeRole(a.id, 'member'), 'Rôle révoqué.'); }}>Révoquer</Button>}
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}</tbody>
-              </table>
-            ) : (
-              <table className="data-table">
-                <thead><tr>{['Nom', 'Email', 'Téléphone', 'Actions'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
-                <tbody>{data.requests.map((r) => (
-                  <tr key={r.id}>
-                    <td>{r.firstName} {r.lastName}</td><td>{r.email}</td><td>{r.phone || '—'}</td>
-                    <td className="text-right"><span className="inline-flex gap-2">
-                      <Button onClick={() => run(() => services.users.approve(r.id), 'Demande approuvée.')}>Approuver</Button>
-                      <Button variant="outline" onClick={() => { if (window.confirm('Refuser cette demande ?')) run(() => services.users.reject(r.id), 'Demande refusée.'); }}>Refuser</Button>
-                    </span></td>
-                  </tr>
-                ))}</tbody>
-              </table>
-            )}
+        <div>
+          <MobileList items={tab === 'accounts' ? data.accounts.map((a) => ({
+  key: a.id, title: <span className="flex flex-wrap items-center gap-2">{a.firstName} {a.lastName}{a.id === user.id && <Badge tone="success">Vous</Badge>}</span>,
+  aside: <Badge tone={tone(a.role)}>{roleLabels[a.role]}</Badge>,
+  lines: a.id === user.id ? [a.email, 'Votre compte : le rôle ne peut pas être modifié ici.'] : [a.email],
+  actions: a.id !== user.id && roles.includes(a.role) && <>
+    <Button variant="outline" className="grow" onClick={() => { setFailure(''); setEditing(a); }}>Modifier le rôle</Button>
+    {a.role !== 'member' && <button type="button" aria-label="Révoquer le rôle" onClick={() => { if (window.confirm(`${a.firstName} ${a.lastName} perdra son rôle « ${roleLabels[a.role]} ». Révoquer ?`)) run(() => services.users.changeRole(a.id, 'member'), 'Rôle révoqué.'); }}><Trash2 size={20} /></button>}
+  </>,
+})) : data.requests.map((r) => ({
+  key: r.id, title: `${r.firstName} ${r.lastName}`, lines: [r.email, r.phone || '—'],
+  actions: <>
+    <Button className="grow" onClick={() => run(() => services.users.approve(r.id), 'Demande approuvée.')}>Approuver</Button>
+    <Button variant="outline" className="grow" onClick={() => { if (window.confirm('Refuser cette demande ?')) run(() => services.users.reject(r.id), 'Demande refusée.'); }}>Refuser</Button>
+  </>,
+}))} />
+          <div className="table-card max-sm:hidden">
+            <div className="overflow-x-auto">
+              {tab === 'accounts' ? (
+                <table className="data-table">
+                  <thead><tr>{['Nom', 'Email', 'Rôle', 'Créé le', 'Actions'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                  <tbody>{data.accounts.map((a) => (
+                    <tr key={a.id}>
+                      <td><span className="flex items-center gap-2">{a.firstName} {a.lastName}{a.id === user.id && <Badge tone="success">Vous</Badge>}</span></td>
+                      <td>{a.email}</td><td><Badge tone={tone(a.role)}>{roleLabels[a.role]}</Badge></td><td>{date(a.createdAt)}</td>
+                      <td className="text-right">
+                        {a.id === user.id ? <span className="text-xs text-ink-muted">Votre compte</span> : roles.includes(a.role) && (
+                          <span className="inline-flex gap-2">
+                            <Button variant="outline" onClick={() => { setFailure(''); setEditing(a); }}>Modifier le rôle</Button>
+                            {a.role !== 'member' && <Button variant="outline" onClick={() => { if (window.confirm(`${a.firstName} ${a.lastName} perdra son rôle « ${roleLabels[a.role]} ». Révoquer ?`)) run(() => services.users.changeRole(a.id, 'member'), 'Rôle révoqué.'); }}>Révoquer</Button>}
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              ) : (
+                <table className="data-table">
+                  <thead><tr>{['Nom', 'Email', 'Téléphone', 'Actions'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                  <tbody>{data.requests.map((r) => (
+                    <tr key={r.id}>
+                      <td>{r.firstName} {r.lastName}</td><td>{r.email}</td><td>{r.phone || '—'}</td>
+                      <td className="text-right"><span className="inline-flex gap-2">
+                        <Button onClick={() => run(() => services.users.approve(r.id), 'Demande approuvée.')}>Approuver</Button>
+                        <Button variant="outline" onClick={() => { if (window.confirm('Refuser cette demande ?')) run(() => services.users.reject(r.id), 'Demande refusée.'); }}>Refuser</Button>
+                      </span></td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              )}
+            </div>
           </div>
         </div>
       )}

@@ -1,3 +1,4 @@
+import { MobileList } from '../components/MobileList';
 import { useState, type FormEvent } from 'react';
 import { access } from '../auth/permissions';
 import { Pencil, Trash2 } from 'lucide-react';
@@ -52,7 +53,7 @@ export function Cotisations({ role }: { role: Role }) {
     <button type="button" aria-label="Supprimer la ligne" className="text-ink-soft print:hidden" onClick={() => remove('cette ligne', () => services.cotisations.removeLine(id))}><Trash2 size={18} /></button>
   );
   const total = (label: string, value: number, tone = '') => (
-    <div className="rounded-md bg-sunken p-4"><p className="text-xs text-ink-muted">{label}</p><p className={`mt-1 font-mono text-2xl font-bold ${tone}`}>{money(value)}</p></div>
+    <div className="flex items-center justify-between gap-3 rounded-md bg-sunken p-4 sm:block"><p className="text-xs text-ink-muted">{label}</p><p className={`font-mono text-xl font-bold sm:mt-1 sm:text-2xl ${tone}`}>{money(value)}</p></div>
   );
 
   return (
@@ -60,7 +61,12 @@ export function Cotisations({ role }: { role: Role }) {
       <PageHeader title="Cotisations" subtitle="Cagnottes ponctuelles : stages, événements, sorties." add={canWrite ? { label: 'Nouvelle liste', onClick: () => setDialog('list') } : undefined} />
       {!list ? <StateView title="Aucune cotisation créée." /> : (
         <div className="grid items-start gap-5 lg:grid-cols-[220px_minmax(0,1fr)]">
-          <Card className="!p-3 print:hidden">
+          <div className="print:hidden sm:hidden">
+            <label className="block text-xs font-medium text-ink-soft">Liste de cotisation
+              <select className="field mt-1.5 w-full" value={list.id} onChange={(e) => setSelected(e.target.value)}>{data.lists.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}</select>
+            </label>
+          </div>
+          <Card className="!p-3 max-sm:hidden print:hidden">
             <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">Listes</p>
             {data.lists.map((l) => (
               <button key={l.id} type="button" onClick={() => setSelected(l.id)}
@@ -85,29 +91,34 @@ export function Cotisations({ role }: { role: Role }) {
               {total('Total collecté', collected)}{total('Total dépensé', spent)}{total('Solde', collected - spent, collected >= spent ? 'text-success' : 'text-danger')}
             </div>
             <Tabs value={tab} onChange={setTab} items={[{ id: 'entries', label: `Entrées (${entries.length})` }, { id: 'expenses', label: `Dépenses (${expenses.length})` }]} />
-            <div className="table-card">
-              <div className="overflow-x-auto">
-                {tab === 'entries' ? (
-                  <table className="data-table">
-                    <thead><tr>{['Nom', 'Prénom', 'Club', 'Origine', 'Montant', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
-                    <tbody>{entries.map((e) => (
-                      <tr key={e.id}><td>{e.lastName}</td><td>{e.firstName}</td><td>{e.club || '—'}</td>
-                        <td><Badge tone={e.memberId ? 'info' : 'neutral'}>{e.memberId ? 'Membre' : 'Externe'}</Badge></td>
-                        <td className="font-mono font-bold !text-ink">{money(e.amount)}</td><td>{trash(e.id)}</td></tr>
-                    ))}</tbody>
-                  </table>
-                ) : (
-                  <table className="data-table">
-                    <thead><tr>{['Description', 'Date', 'Montant', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
-                    <tbody>{expenses.map((e) => (
-                      <tr key={e.id}><td>{e.description}</td><td>{date(e.date)}</td><td className="font-mono font-bold !text-ink">{money(e.amount)}</td><td>{trash(e.id)}</td></tr>
-                    ))}</tbody>
-                  </table>
-                )}
+            <div>
+              <MobileList items={tab === 'entries'
+  ? entries.map((e) => ({ key: e.id, title: `${e.firstName} ${e.lastName}`, aside: <Badge tone={e.memberId ? 'info' : 'neutral'}>{e.memberId ? 'Membre' : 'Externe'}</Badge>, lines: [e.club || '—'], big: money(e.amount), actions: trash(e.id) }))
+  : expenses.map((e) => ({ key: e.id, title: e.description, lines: [date(e.date)], big: money(e.amount), actions: trash(e.id) }))} />
+              <div className="table-card max-sm:hidden">
+                <div className="overflow-x-auto">
+                  {tab === 'entries' ? (
+                    <table className="data-table">
+                      <thead><tr>{['Nom', 'Prénom', 'Club', 'Origine', 'Montant', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                      <tbody>{entries.map((e) => (
+                        <tr key={e.id}><td>{e.lastName}</td><td>{e.firstName}</td><td>{e.club || '—'}</td>
+                          <td><Badge tone={e.memberId ? 'info' : 'neutral'}>{e.memberId ? 'Membre' : 'Externe'}</Badge></td>
+                          <td className="font-mono font-bold !text-ink">{money(e.amount)}</td><td>{trash(e.id)}</td></tr>
+                      ))}</tbody>
+                    </table>
+                  ) : (
+                    <table className="data-table">
+                      <thead><tr>{['Description', 'Date', 'Montant', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                      <tbody>{expenses.map((e) => (
+                        <tr key={e.id}><td>{e.description}</td><td>{date(e.date)}</td><td className="font-mono font-bold !text-ink">{money(e.amount)}</td><td>{trash(e.id)}</td></tr>
+                      ))}</tbody>
+                    </table>
+                  )}
+                </div>
               </div>
             </div>
             {canWrite && (
-              <Button variant="outline" className="print:hidden" onClick={() => { setMemberId(''); setDialog(tab === 'entries' ? 'entry' : 'expense'); }}>
+              <Button variant="outline" className="print:hidden max-sm:w-full" onClick={() => { setMemberId(''); setDialog(tab === 'entries' ? 'entry' : 'expense'); }}>
                 {tab === 'entries' ? 'Ajouter une entrée' : 'Ajouter une dépense'}
               </Button>
             )}

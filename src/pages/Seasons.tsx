@@ -1,3 +1,4 @@
+import { MobileList } from '../components/MobileList';
 import { useState, type FormEvent } from 'react';
 import { access } from '../auth/permissions';
 import { RowMenu } from '../components/RowMenu';
@@ -52,26 +53,37 @@ export function Seasons({ role }: { role: Role }) {
       {!canWrite && <p className="rounded-md bg-secondary-subtle px-4 py-3 text-sm text-secondary">Consultation seule.</p>}
       {!open && <Alert text={failure} />}
       {data.length === 0 ? <StateView title="Aucune saison." /> : (
-        <div className="table-card">
-          <div className="overflow-x-auto">
-            <table className="data-table">
-              <thead><tr>{['Saison', 'Période', 'Inscription', 'Mensualité', 'Total annuel', 'Statut'].map((h) => <th key={h}>{h}</th>)}<th className="text-right">{canWrite && 'Actions'}</th></tr></thead>
-              <tbody>{data.map((s) => (
-                <tr key={s.id}>
-                  <td>{s.name}</td><td>{date(s.start)} → {date(s.end)}</td>
-                  {[s.registrationFee, s.monthlyFee, s.annualTotal].map((v, i) => <td key={i} className="font-mono font-bold !text-ink">{money(v)}</td>)}
-                  <td><Badge tone={s.active ? 'success' : 'neutral'}>{s.active ? 'Active' : 'Inactive'}</Badge></td>
-                  <td className="text-right">
-                    {canWrite && !s.active && (
-                      <span className="inline-flex items-center gap-2">
-                        <Button variant="outline" onClick={() => run(() => services.seasons.activate(s.id))}>Activer</Button>
-                        <RowMenu label={`Actions pour ${s.name}`} items={[{ label: 'Supprimer', danger: true, onSelect: () => { if (window.confirm(`Supprimer la saison ${s.name} ?`)) run(() => services.seasons.remove(s.id)); } }]} />
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}</tbody>
-            </table>
+        <div>
+          <MobileList items={data.map((s) => ({
+  key: s.id, title: s.name, aside: <Badge tone={s.active ? 'success' : 'neutral'}>{s.active ? 'Active' : 'Inactive'}</Badge>,
+  lines: [`${date(s.start)} → ${date(s.end)}`, ...([['Inscription', s.registrationFee], ['Mensualité', s.monthlyFee], ['Total annuel', s.annualTotal]] as const)
+    .map(([label, value]) => <span className="flex justify-between">{label}<strong className="font-mono text-sm text-ink">{money(value)}</strong></span>)],
+  actions: canWrite && !s.active && <>
+    <Button variant="outline" className="grow" onClick={() => run(() => services.seasons.activate(s.id))}>Activer cette saison</Button>
+    <RowMenu label={`Actions pour ${s.name}`} items={[{ label: 'Supprimer', danger: true, onSelect: () => { if (window.confirm(`Supprimer la saison ${s.name} ?`)) run(() => services.seasons.remove(s.id)); } }]} />
+  </>,
+}))} />
+          <div className="table-card max-sm:hidden">
+            <div className="overflow-x-auto">
+              <table className="data-table">
+                <thead><tr>{['Saison', 'Période', 'Inscription', 'Mensualité', 'Total annuel', 'Statut'].map((h) => <th key={h}>{h}</th>)}<th className="text-right">{canWrite && 'Actions'}</th></tr></thead>
+                <tbody>{data.map((s) => (
+                  <tr key={s.id}>
+                    <td>{s.name}</td><td>{date(s.start)} → {date(s.end)}</td>
+                    {[s.registrationFee, s.monthlyFee, s.annualTotal].map((v, i) => <td key={i} className="font-mono font-bold !text-ink">{money(v)}</td>)}
+                    <td><Badge tone={s.active ? 'success' : 'neutral'}>{s.active ? 'Active' : 'Inactive'}</Badge></td>
+                    <td className="text-right">
+                      {canWrite && !s.active && (
+                        <span className="inline-flex items-center gap-2">
+                          <Button variant="outline" onClick={() => run(() => services.seasons.activate(s.id))}>Activer</Button>
+                          <RowMenu label={`Actions pour ${s.name}`} items={[{ label: 'Supprimer', danger: true, onSelect: () => { if (window.confirm(`Supprimer la saison ${s.name} ?`)) run(() => services.seasons.remove(s.id)); } }]} />
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
