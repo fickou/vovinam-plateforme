@@ -18,6 +18,18 @@
   .table-foot { @apply border-t border-line px-4 py-3 text-xs text-ink-muted; }
 }
 
+/* Mobile : les tableaux deviennent des cartes, comme dans la maquette */
+@media screen and (max-width: 639px) {
+  .table-card:has(.data-table) { border: 0; background: transparent; }
+  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; white-space: normal; }
+  .data-table thead { display: none; }
+  .data-table tr { @apply mb-3 rounded-lg border border-line bg-raised p-4; }
+  .data-table td { @apply flex items-center justify-between gap-4 border-0 px-0 py-1 text-right; }
+  .data-table td::before { content: attr(data-label); @apply text-left text-xs font-normal text-ink-muted; }
+  .data-table td:first-child { @apply justify-start text-left text-base; }
+  .data-table td:first-child::before, .data-table td:empty { display: none; }
+}
+
 @media print {
   body { background: #fff; }
 }

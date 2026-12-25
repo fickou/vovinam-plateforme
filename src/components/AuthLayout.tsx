@@ -6,7 +6,8 @@ export function AuthLayout({ title, intro, tabs, children }:
   const tab = ({ isActive }: { isActive: boolean }) =>
     `border-b-2 pb-2 ${isActive ? 'border-brand font-semibold' : 'border-transparent text-ink-soft'}`;
   return (
-    <div className="min-h-screen border-t-8 border-vitrine-deep bg-vitrine-page font-vitrine text-ink md:grid md:grid-cols-[4fr_5fr]">
+    <div className="relative min-h-screen border-t-8 border-vitrine-deep bg-vitrine-page font-vitrine text-ink md:grid md:grid-cols-[4fr_5fr]">
+      <span aria-hidden="true" className="absolute -top-2 right-6 flex h-2 gap-1"><i className="w-1 bg-vitrine-gold" /><i className="w-1 bg-brand" /></span>
       <aside className="flex flex-col gap-6 overflow-hidden bg-vitrine-sand p-6 md:p-12">
         <p className="flex items-center gap-2 font-display text-xl">
           <img src="/logo.png" alt="" width={40} height={40} /> Vovinam UGB

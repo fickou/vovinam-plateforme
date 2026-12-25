@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { useTableLabels } from './useTableLabels';
 import {
   Award, BarChart3, Bell, Calendar, Coins, CreditCard, FileText, Globe, Home, IdCard, Landmark, LayoutDashboard,
   LogOut, Menu, Network, Receipt, Settings, ShoppingBag, User as UserIcon, UserPlus, Users, type LucideIcon,
@@ -36,6 +37,9 @@ const scenarios: Scenario[] = ['normal', 'empty', 'loading', 'error'];
 export function AppLayout({ user, onUser }: { user: User; onUser: (u: User | null) => void }) {
   const [scenario, setLocal] = useState(getScenario());
   const [open, setOpen] = useState(false);
+  const main = useTableLabels<HTMLElement>();
+  const { pathname } = useLocation();
+  const pageName = [...groups.flatMap((g) => g.links), ...account].find((l) => l.to === pathname)?.label ?? 'Vovinam UGB';
   const visible = groups
     .map((g) => ({ ...g, links: g.links.filter((l) => (l.to !== '/app' || user.role !== 'member') && (!l.area || access(user.role, l.area) !== 'none')) }))
     .filter((g) => g.links.length > 0);
@@ -49,9 +53,9 @@ export function AppLayout({ user, onUser }: { user: User; onUser: (u: User | nul
 
   return (
     <div className="min-h-screen lg:flex">
-      <div className="flex items-center justify-between bg-sidebar px-4 py-3 text-white lg:hidden print:hidden">
-        <span className="flex items-center gap-2 font-semibold"><img src="/logo.png" alt="" width={32} height={32} />Vovinam UGB</span>
+      <div className="sticky top-0 z-20 flex items-center gap-4 border-b border-line bg-raised px-4 py-3 lg:hidden print:hidden">
         <button type="button" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><Menu /></button>
+        <span className="font-bold">{pageName}</span>
       </div>
       <aside className={`${open ? 'flex' : 'hidden'} flex-col bg-sidebar p-4 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:overflow-y-auto print:hidden`}>
         <p className="mb-6 hidden items-center gap-3 px-3 pt-2 font-semibold lg:flex"><img src="/logo.png" alt="" width={32} height={32} />Vovinam UGB</p>
@@ -75,7 +79,7 @@ export function AppLayout({ user, onUser }: { user: User; onUser: (u: User | nul
           </div>
         </div>
       </aside>
-      <main className="app-main min-w-0 flex-1 p-4 md:p-10">
+      <main ref={main} className="app-main min-w-0 flex-1 p-4 md:p-10">
         <div className="mx-auto max-w-[1100px]"><Outlet key={`${scenario}-${user.role}`} /></div>
       </main>
       <details className="fixed bottom-3 right-3 z-30 rounded-md border border-line bg-raised px-3 py-2 text-xs shadow-lg print:hidden">
