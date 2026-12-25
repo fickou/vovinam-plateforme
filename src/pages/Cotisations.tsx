@@ -57,9 +57,7 @@ export function Cotisations({ role }: { role: Role }) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Cotisations" subtitle="Cagnottes ponctuelles : stages, événements, sorties.">
-        {canWrite && <Button onClick={() => setDialog('list')}>Nouvelle liste</Button>}
-      </PageHeader>
+      <PageHeader title="Cotisations" subtitle="Cagnottes ponctuelles : stages, événements, sorties." add={canWrite ? { label: 'Nouvelle liste', onClick: () => setDialog('list') } : undefined} />
       {!list ? <StateView title="Aucune cotisation créée." /> : (
         <div className="grid items-start gap-5 lg:grid-cols-[220px_minmax(0,1fr)]">
           <Card className="!p-3 print:hidden">

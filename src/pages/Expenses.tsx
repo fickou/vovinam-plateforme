@@ -40,9 +40,7 @@ export function Expenses({ role }: { role: Role }) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Dépenses" subtitle="Sorties d’argent et recettes diverses (hors cotisations).">
-        {canWrite && <Button onClick={() => { setKind('expense'); setOpen(true); }}>Nouvelle opération</Button>}
-      </PageHeader>
+      <PageHeader title="Dépenses" subtitle="Sorties d’argent et recettes diverses (hors cotisations)." add={canWrite ? { label: 'Nouvelle opération', onClick: () => { setKind('expense'); setOpen(true); } } : undefined} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Stat label="Total des dépenses" value={money(total('expense'))} hint="Opérations de sortie" />
         <Stat label="Total des recettes diverses" value={money(total('income'))} hint="Hors cotisations et paiements" />

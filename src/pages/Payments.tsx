@@ -98,10 +98,14 @@ export function Payments({ role }: { role: Role }) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Paiements" subtitle="Encaissements de la saison active (données fictives)">
-        {canWrite && <><Button variant="outline" onClick={() => open('wave')}>Payer avec Wave</Button><Button onClick={() => open('manual')}>Nouveau paiement</Button></>}
+      <PageHeader title="Paiements" subtitle="Encaissements de la saison active (données fictives)" add={canWrite ? { label: 'Nouveau paiement', onClick: () => open('manual') } : undefined}>
+        {canWrite && <Button variant="outline" onClick={() => open('wave')}>Payer avec Wave</Button>}
       </PageHeader>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-3 rounded-lg border border-line bg-raised p-4 text-center sm:hidden">
+        {([[String(sum(valid)), 'FCFA validés', ''], [String(pending.length), 'en attente', 'text-pending'], [String(all.length), 'paiements', '']] as const).map(([value, label, tone]) =>
+          <p key={label}><span className={`block font-mono text-2xl font-bold ${tone}`}>{value}</span><span className="text-xs text-ink-muted">{label}</span></p>)}
+      </div>
+      <div className="grid gap-4 max-sm:hidden sm:grid-cols-3">
         <Stat label="Encaissé (validé)" value={money(sum(valid))} hint={`${valid.length} paiement(s) validé(s)`} />
         <Stat label="En attente de validation" value={pending.length} hint={`${money(sum(pending))} à vérifier`} />
         <Stat label="Paiements enregistrés" value={all.length} hint="Saison active" />
@@ -116,7 +120,27 @@ export function Payments({ role }: { role: Role }) {
         </div>
       </div>
       {shown.length === 0 ? <StateView title={all.length === 0 ? 'Aucun paiement.' : 'Aucun résultat.'} /> : (
-        <div className="table-card">
+        <>
+        <ul className="space-y-3 sm:hidden">
+          {shown.map((p) => (
+            <li key={p.id} className="space-y-2 rounded-lg border border-line bg-raised p-4">
+              <div className="flex items-center justify-between gap-2"><p className="font-semibold">{name(p.memberId)}</p>
+                <Badge tone={p.status === 'validated' ? 'success' : 'pending'}>{p.status === 'validated' ? 'Validé' : 'En attente'}</Badge></div>
+              <p className="text-xs text-ink-soft">{p.type === 'monthly' && p.month ? `Mensuelle · ${monthNames[p.month - 1]}` : 'Inscription'}</p>
+              <p className="font-mono text-2xl font-bold">{money(p.amount)}</p>
+              <p className="flex justify-between text-xs text-ink-muted"><span>{methods[p.method]} · {date(p.date)}</span>
+                {p.proof && <button type="button" className="text-secondary" onClick={() => setViewing({ payment: p, mode: 'proof' })}>Voir le justificatif</button>}</p>
+              {canWrite && (
+                <div className="flex items-center gap-3">
+                  <Button className="flex-1" variant={p.status === 'pending' ? 'primary' : 'outline'}
+                    onClick={async () => { await services.payments.setStatus(p.id, p.status === 'validated' ? 'pending' : 'validated'); reload(); }}>{p.status === 'validated' ? 'Invalider' : 'Valider'}</Button>
+                  <RowMenu label={`Actions pour ${name(p.memberId)}`} items={menu(p)} />
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+        <div className="table-card max-sm:hidden">
           <div className="overflow-x-auto">
             <table className="data-table">
               <thead><tr>{['Membre', 'Type', 'Mois', 'Montant', 'Méthode', 'Date', 'Statut', 'Preuve', 'Actions'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
@@ -145,6 +169,7 @@ export function Payments({ role }: { role: Role }) {
           </div>
           <p className="table-foot">{shown.length} paiement(s) · liste complète, sans pagination</p>
         </div>
+        </>
       )}
       {dialog && (
         <Modal title={dialog === 'wave' ? 'Payer avec Wave' : 'Nouveau paiement'} onClose={() => setDialog(null)}>

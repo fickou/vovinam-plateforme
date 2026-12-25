@@ -8,13 +8,15 @@ export function AuthLayout({ title, intro, tabs, children }:
   return (
     <div className="relative min-h-screen border-t-8 border-vitrine-deep bg-vitrine-page font-vitrine text-ink md:grid md:grid-cols-[4fr_5fr]">
       <span aria-hidden="true" className="absolute -top-2 right-6 flex h-2 gap-1"><i className="w-1 bg-vitrine-gold" /><i className="w-1 bg-brand" /></span>
-      <aside className="flex flex-col gap-6 overflow-hidden bg-vitrine-sand p-6 md:p-12">
-        <p className="flex items-center gap-2 font-display text-xl">
-          <img src="/logo.png" alt="" width={40} height={40} /> Vovinam UGB
-        </p>
-        <p className="font-display text-4xl font-light md:text-6xl">Espace <span className="text-secondary">Membre</span></p>
-        <p className="max-w-sm text-ink-soft">Suivez vos cotisations, ou demandez un accès au club.</p>
-        <img src="/logo.png" alt="" className="-mb-40 mt-auto hidden w-full max-w-md md:block" />
+      <div className="flex items-center justify-between border-b border-line px-5 py-3 md:hidden">
+        <p className="flex items-center gap-3 font-display text-xl"><img src="/logo.png" alt="" width={36} height={36} />Vovinam UGB</p>
+        <Link to="/" className="text-sm font-semibold text-ink-soft">Accueil</Link>
+      </div>
+      <aside className="relative flex flex-col gap-3 overflow-hidden bg-vitrine-tint p-5 md:gap-6 md:bg-vitrine-sand md:p-12">
+        <p className="hidden items-center gap-2 font-display text-xl md:flex"><img src="/logo.png" alt="" width={40} height={40} /> Vovinam UGB</p>
+        <p className="font-display text-4xl font-light md:text-6xl">Espace <span className="block text-secondary md:inline">Membre</span></p>
+        <p className="max-w-[12rem] text-xs text-ink-soft md:max-w-sm md:text-base">Suivez vos cotisations, ou demandez un accès au club.</p>
+        <img src="/logo.png" alt="" className="absolute -right-12 top-5 w-44 md:static md:-mb-40 md:mt-auto md:w-full md:max-w-md" />
       </aside>
       <main className="mx-auto flex w-full max-w-md flex-col justify-center gap-4 p-6">
         <h1 className="font-display text-4xl font-light">{title}</h1>

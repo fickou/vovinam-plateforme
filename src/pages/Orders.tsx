@@ -91,9 +91,7 @@ export function Orders({ role }: { role: Role }) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Commandes & Campagnes" subtitle="Achats groupés (kimonos, équipements) ouverts par lien public.">
-        {canWrite && <Button onClick={() => show('new')}>Nouvelle campagne</Button>}
-      </PageHeader>
+      <PageHeader title="Commandes & Campagnes" subtitle="Achats groupés (kimonos, équipements) ouverts par lien public." add={canWrite ? { label: 'Nouvelle campagne', onClick: () => show('new') } : undefined} />
       {!canWrite && <p className="rounded-md bg-secondary-subtle px-4 py-3 text-sm text-secondary">Consultation seule.</p>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Campagnes" value={campaigns.length} hint={`${campaigns.filter((c) => c.active && c.deadline >= today()).length} active(s)`} />

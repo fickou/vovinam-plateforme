@@ -48,9 +48,7 @@ export function Seasons({ role }: { role: Role }) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Saisons" subtitle="Périodes sportives et barèmes. Une seule saison est active à la fois.">
-        {canWrite && <Button onClick={() => { setFailure(''); setOpen(true); }}>Nouvelle saison</Button>}
-      </PageHeader>
+      <PageHeader title="Saisons" subtitle="Périodes sportives et barèmes. Une seule saison est active à la fois." add={canWrite ? { label: 'Nouvelle saison', onClick: () => { setFailure(''); setOpen(true); } } : undefined} />
       {!canWrite && <p className="rounded-md bg-secondary-subtle px-4 py-3 text-sm text-secondary">Consultation seule.</p>}
       {!open && <Alert text={failure} />}
       {data.length === 0 ? <StateView title="Aucune saison." /> : (

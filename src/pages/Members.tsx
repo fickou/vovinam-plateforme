@@ -58,9 +58,8 @@ export function Members({ role }: { role: Role }) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Membres" subtitle="Fichier des pratiquants du club (données fictives)">
-        <Button variant="outline" onClick={() => window.print()}>Imprimer</Button>
-        {canWrite && <Button onClick={() => { setFailure(''); setEditing('new'); }}>Ajouter un membre</Button>}
+      <PageHeader title="Membres" subtitle="Fichier des pratiquants du club (données fictives)" add={canWrite ? { label: 'Ajouter un membre', onClick: () => { setFailure(''); setEditing('new'); } } : undefined}>
+        <Button variant="outline" className="max-sm:!hidden" onClick={() => window.print()}>Imprimer</Button>
       </PageHeader>
       {!canWrite && <p className="rounded-md bg-secondary-subtle px-4 py-3 text-sm text-secondary">Consultation seule : la gestion des membres est réservée aux administrateurs.</p>}
       <div className="flex flex-wrap gap-2">
@@ -77,7 +76,24 @@ export function Members({ role }: { role: Role }) {
       </div>
       {!editing && <Alert text={failure} />}
       {data.length === 0 ? <StateView title="Aucun membre pour le moment." /> : shown.length === 0 ? <StateView title="Aucun résultat." /> : (
-        <div className="table-card">
+        <>
+        <ul className="space-y-3 sm:hidden">
+          {shown.map((m) => (
+            <li key={m.id} className="space-y-2 rounded-lg border border-line bg-raised p-4">
+              <div className="flex items-center justify-between gap-2"><p className="font-semibold">{m.firstName} {m.lastName}</p>
+                <Badge tone={m.status === 'active' ? 'success' : m.status === 'new' ? 'info' : m.status === 'suspended' ? 'pending' : 'neutral'}>{statusLabels[m.status]}</Badge></div>
+              <p className="flex gap-4 text-xs text-ink-soft"><span className="font-mono">{m.phone || '—'}</span>Grade : {m.grade || '—'}</p>
+              <div className="flex items-center justify-end gap-3">
+                {m.status === 'new' && m.phone && <a className="flex-1 rounded-md border border-line-strong/70 py-2 text-center text-sm font-semibold" target="_blank" rel="noopener noreferrer" href={whatsappLink(m.phone, `Bonjour ${m.firstName}, bienvenue au club Vovinam UGB.`)}>Envoyer un message WhatsApp</a>}
+                {canWrite && <RowMenu label={`Actions pour ${m.firstName} ${m.lastName}`} items={[
+                  { label: 'Modifier', onSelect: () => { setFailure(''); setEditing(m); } },
+                  { label: 'Supprimer', danger: true, onSelect: () => remove(m) },
+                ]} />}
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="table-card max-sm:hidden">
           <div className="overflow-x-auto">
             <table className="data-table">
               <thead><tr>{['Nom complet', 'Téléphone', 'Tél. tuteur', 'Grade', 'Statut', 'Adhésion'].map((h) => <th key={h}>{h}</th>)}<th className="text-right print:hidden">Actions</th></tr></thead>
@@ -103,6 +119,7 @@ export function Members({ role }: { role: Role }) {
           </div>
           <p className="table-foot">{shown.length} membre(s) · liste complète, sans pagination</p>
         </div>
+        </>
       )}
       {editing && (
         <Modal title={current ? 'Modifier le membre' : 'Nouveau membre'} subtitle="Les champs marqués d’un * sont obligatoires." onClose={() => { setEditing(null); setFailure(''); }}>
