@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 import { access, type Area } from '../auth/permissions';
 import { roleLabels } from '../auth/roles';
-import { getScenario, services, setScenario } from '../services';
+import { getScenario, isMock, services, setScenario } from '../services';
 import type { Scenario } from '../services/mock';
 import type { Role, User } from '../types';
 
@@ -90,12 +90,12 @@ export function AppLayout({ user, onUser }: { user: User; onUser: (u: User | nul
       <details className="fixed bottom-3 right-3 z-30 rounded-md border border-line bg-raised px-3 py-2 text-xs shadow-lg print:hidden">
         <summary className="cursor-pointer font-semibold">Démo</summary>
         <div className="mt-2 flex flex-col gap-2">
-          <label>Rôle{' '}
+          {isMock && <label>Rôle{' '}
             <select className="rounded-sm border border-line-strong p-1" value={user.role}
               onChange={async (e) => onUser(await services.auth.switchRole(e.target.value as Role))}>
               {roles.map((r) => <option key={r} value={r}>{roleLabels[r]}</option>)}
             </select>
-          </label>
+          </label>}
           <label>État{' '}
             <select className="rounded-sm border border-line-strong p-1" value={scenario}
               onChange={(e) => { const s = e.target.value as Scenario; setScenario(s); setLocal(s); }}>

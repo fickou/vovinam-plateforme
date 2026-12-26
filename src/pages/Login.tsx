@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { AuthLayout, Field } from '../components/AuthLayout';
 import { Button } from '../components/ui';
-import { services } from '../services';
+import { isMock, services } from '../services';
 import type { ServiceError, User } from '../types';
 
 export function Login({ onUser }: { onUser: (u: User) => void }) {
@@ -28,7 +28,7 @@ export function Login({ onUser }: { onUser: (u: User) => void }) {
         <Field label="Email" name="email" type="email" autoComplete="email" placeholder="prenom.nom@exemple.sn" required />
         <Field label="Mot de passe" name="password" type="password" autoComplete="current-password" required />
         <Button type="submit" disabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</Button>
-        <p className="text-xs text-ink-muted">Démo : admin@demo.sn, treasurer@demo.sn, coach@demo.sn ou member@demo.sn, mot de passe demo1234.</p>
+        {isMock && <p className="text-xs text-ink-muted">Démo : admin@demo.sn, treasurer@demo.sn, coach@demo.sn ou member@demo.sn, mot de passe demo1234.</p>}
       </form>
     </AuthLayout>
   );

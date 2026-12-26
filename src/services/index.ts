@@ -1,10 +1,28 @@
+import type { Services } from './contracts';
 import { createMockServices, type Scenario } from './mock';
+import { createSupabaseAuth } from './supabase/auth';
+import { createSupabase } from './supabase/client';
+import { createSupabaseUsers } from './supabase/users';
 
 let scenario: Scenario = 'normal';
 export const getScenario = () => scenario;
 export const setScenario = (s: Scenario) => { scenario = s; };
 
 const source = import.meta.env.VITE_DATA_SOURCE ?? 'mock';
-if (source !== 'mock') throw new Error(`Source de données non disponible : ${source}`);
+if (source !== 'mock' && source !== 'supabase') throw new Error(`Source de données inconnue : ${source}`);
+export const isMock = source === 'mock';
 
-export const services = createMockServices(getScenario);
+/** Branchement domaine par domaine : ce qui n'est pas encore branché reste fictif. */
+function build(): Services {
+  const mock = createMockServices(getScenario);
+  if (isMock) return mock;
+  const db = createSupabase();
+  const auth = createSupabaseAuth(db, async (user) => {
+    // les domaines encore fictifs suivent le rôle réel
+    if (user) await mock.auth.switchRole(user.role);
+    else await mock.auth.signOut();
+  });
+  return { ...mock, auth, users: createSupabaseUsers(db) };
+}
+
+export const services = build();
