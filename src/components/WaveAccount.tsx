@@ -7,6 +7,7 @@ const fetchSettings = () => services.settings.get();
 export function WaveAccount() {
   const { data } = useLoad(fetchSettings);
   if (!data) return null;
+  if (!data.waveNumber) return <p className="rounded-md bg-pending-subtle p-3 text-sm">Numéro Wave non renseigné : un administrateur doit le saisir dans les paramètres.</p>;
   return (
     <div className="flex items-center gap-4 rounded-md bg-vitrine-sand p-3 text-sm">
       {data.waveQr

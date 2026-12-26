@@ -3,6 +3,8 @@ import { createMockServices, type Scenario } from './mock';
 import { createSupabaseAuth } from './supabase/auth';
 import { createSupabase } from './supabase/client';
 import { createSupabaseClub } from './supabase/club';
+import { createSupabaseFinance } from './supabase/finance';
+import { createSupabaseMe } from './supabase/me';
 import { createSupabaseUsers } from './supabase/users';
 
 let scenario: Scenario = 'normal';
@@ -23,7 +25,7 @@ function build(): Services {
     if (user) await mock.auth.switchRole(user.role);
     else await mock.auth.signOut();
   });
-  return { ...mock, auth, users: createSupabaseUsers(db), ...createSupabaseClub(db) };
+  return { ...mock, auth, users: createSupabaseUsers(db), ...createSupabaseClub(db), ...createSupabaseFinance(db), ...createSupabaseMe(db) };
 }
 
 export const services = build();
