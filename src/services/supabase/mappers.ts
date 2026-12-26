@@ -1,5 +1,6 @@
 import type { Member } from '../../types';
 import type { BoardPost, NewMember, Season } from '../club.types';
+import type { Payment } from '../finance.types';
 
 export interface MemberRow {
   id: string; member_number: string | null; first_name: string; last_name: string; phone: string | null; email: string | null;
@@ -24,3 +25,13 @@ export const toSeason = (r: SeasonRow): Season => ({
   monthlyFee: r.monthly_fee, annualTotal: r.annual_total, active: r.is_active,
 });
 export const toPost = (r: BoardRow): BoardPost => ({ id: r.id, seasonId: r.season_id, memberId: r.member_id, position: r.position });
+
+export interface PaymentRow {
+  id: string; member_id: string; season_id: string; type: string; month: number | null; amount: number;
+  method: Payment['method']; status: string; paid_on: string; proof_path: string | null; notes: string | null;
+}
+export const toPayment = (r: PaymentRow, proof = ''): Payment => ({
+  id: r.id, memberId: r.member_id, seasonId: r.season_id, type: r.type === 'monthly' ? 'monthly' : 'registration',
+  month: r.month ?? undefined, amount: r.amount, method: r.method, date: r.paid_on,
+  status: r.status === 'validated' ? 'validated' : 'pending', proof, notes: r.notes ?? '',
+});
