@@ -24,9 +24,21 @@ INSERT INTO order_campaigns (id, title, price, sizes, deadline)
 SET LOCAL ROLE anon;
 SELECT set_config('request.jwt.claims', '{"role":"anon"}', true);
 DO $$ BEGIN
-  IF (SELECT count(*) FROM profiles) + (SELECT count(*) FROM members) + (SELECT count(*) FROM payments) <> 0 THEN
-    RAISE EXCEPTION 'ÉCHEC : le visiteur lit des données privées';
-  END IF;
+  BEGIN
+    PERFORM 1 FROM profiles;
+    RAISE EXCEPTION 'ÉCHEC : le visiteur lit les profils';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM 1 FROM members;
+    RAISE EXCEPTION 'ÉCHEC : le visiteur lit les membres';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM 1 FROM payments;
+    RAISE EXCEPTION 'ÉCHEC : le visiteur lit les paiements';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
   INSERT INTO access_requests (first_name, last_name, email) VALUES ('A', 'B', 'a@test.local');
   INSERT INTO orders (campaign_id, first_name, last_name, phone, size, quantity, unit_price)
     VALUES ('30000000-0000-0000-0000-000000000001', 'A', 'B', '77', 'M', 1, 1);
