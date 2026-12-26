@@ -5,6 +5,8 @@ import { createSupabase } from './supabase/client';
 import { createSupabaseClub } from './supabase/club';
 import { createSupabaseFinance } from './supabase/finance';
 import { createSupabaseMe } from './supabase/me';
+import { createSupabaseOrders } from './supabase/orders';
+import { createSupabaseSite } from './supabase/site';
 import { createSupabaseUsers } from './supabase/users';
 
 let scenario: Scenario = 'normal';
@@ -15,7 +17,7 @@ const source = import.meta.env.VITE_DATA_SOURCE ?? 'mock';
 if (source !== 'mock' && source !== 'supabase') throw new Error(`Source de données inconnue : ${source}`);
 export const isMock = source === 'mock';
 
-/** Branchement domaine par domaine : ce qui n'est pas encore branché reste fictif. */
+/** Une seule source par mode : les écrans ne connaissent que les contrats. */
 function build(): Services {
   const mock = createMockServices(getScenario);
   if (isMock) return mock;
@@ -25,7 +27,8 @@ function build(): Services {
     if (user) await mock.auth.switchRole(user.role);
     else await mock.auth.signOut();
   });
-  return { ...mock, auth, users: createSupabaseUsers(db), ...createSupabaseClub(db), ...createSupabaseFinance(db), ...createSupabaseMe(db) };
+  return { ...mock, auth, users: createSupabaseUsers(db), ...createSupabaseClub(db), ...createSupabaseFinance(db), ...createSupabaseMe(db),
+    orders: createSupabaseOrders(db), site: createSupabaseSite(db) };
 }
 
 export const services = build();
