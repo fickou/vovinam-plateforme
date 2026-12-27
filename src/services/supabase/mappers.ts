@@ -3,7 +3,7 @@ import type { BoardPost, NewMember, Season } from '../club.types';
 import type { Payment } from '../finance.types';
 
 export interface MemberRow {
-  id: string; member_number: string | null; first_name: string; last_name: string; phone: string | null; email: string | null;
+  id: string; user_id?: string | null; member_number: string | null; first_name: string; last_name: string; phone: string | null; email: string | null;
   birth_date: string | null; guardian_phone: string | null; grade: string | null; status: Member['status']; joined_on: string | null;
 }
 export interface SeasonRow {
@@ -12,7 +12,7 @@ export interface SeasonRow {
 export interface BoardRow { id: string; season_id: string; member_id: string; position: string }
 
 export const toMember = (r: MemberRow): Member => ({
-  id: r.id, memberNumber: r.member_number ?? '', firstName: r.first_name, lastName: r.last_name, phone: r.phone ?? '', email: r.email ?? '',
+  id: r.id, userId: r.user_id ?? undefined, memberNumber: r.member_number ?? '', firstName: r.first_name, lastName: r.last_name, phone: r.phone ?? '', email: r.email ?? '',
   birthDate: r.birth_date ?? '', guardianPhone: r.guardian_phone ?? '', grade: r.grade ?? '', status: r.status, joinedOn: r.joined_on ?? '',
 });
 /** Un champ vide devient NULL : la base refuse une date « "" ». */
