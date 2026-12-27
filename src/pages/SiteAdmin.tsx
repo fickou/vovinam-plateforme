@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { FileBox } from '../components/FileBox';
 import { Tabs } from '../components/Tabs';
+import { subscribe } from '../services/live';
 import { Button, Card, PageHeader, StateView } from '../components/ui';
 import { services } from '../services';
 import { readImage } from './readImage';
@@ -57,6 +58,7 @@ function Gallery() {
   const [error, setError] = useState('');
   const load = useCallback(() => { services.site.listPhotos().then(setPhotos).catch(() => setError('Chargement impossible.')); }, []);
   useEffect(load, [load]);
+  useEffect(() => subscribe(load), [load]);
 
   async function add(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -102,6 +104,7 @@ function Events() {
   const [error, setError] = useState('');
   const load = useCallback(() => { services.site.listEvents().then(setEvents).catch(() => setError('Chargement impossible.')); }, []);
   useEffect(load, [load]);
+  useEffect(() => subscribe(load), [load]);
 
   async function add(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

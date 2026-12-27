@@ -10,7 +10,7 @@ import type { Settings as Data } from '../services/admin.types';
 const fetchSettings = () => services.settings.get();
 
 export function Settings() {
-  const { data, error, reload } = useLoad(fetchSettings);
+  const { data, error, reload } = useLoad(fetchSettings, false);
   const [form, setForm] = useState<Data | null>(null);
   const [saved, setSaved] = useState(false);
   useEffect(() => setForm(data), [data]);

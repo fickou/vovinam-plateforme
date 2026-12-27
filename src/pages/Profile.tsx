@@ -11,7 +11,7 @@ import { readImage } from './readImage';
 const fetchProfile = () => services.me.profile();
 
 export function Profile({ role }: { role: Role }) {
-  const { data, error, reload } = useLoad(fetchProfile);
+  const { data, error, reload } = useLoad(fetchProfile, false);
   const [form, setForm] = useState<Data | null>(null);
   const [saved, setSaved] = useState(false);
   const [failure, setFailure] = useState('');
