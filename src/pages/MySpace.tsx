@@ -15,7 +15,7 @@ export function MySpace() {
   if (!data) return <StateView title="Chargement…" />;
   const { member, season, payments, clubPhone } = data;
   if (!season) return <StateView title="Aucune saison active." />;
-  if (!member) return <StateView title="Votre compte n’est pas encore relié à une fiche membre. Contactez le bureau pour vérifier votre nom et votre prénom." />;
+  if (!member) return <StateView title="Votre compte n’est pas encore relié à une fiche membre. Contactez le bureau : votre fiche doit porter la même adresse e-mail que votre compte." />;
 
   const registration = payments.find((p) => p.type === 'registration');
   const months = seasonMonths(season.start, season.end);
