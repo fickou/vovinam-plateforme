@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Button, StateView } from '../components/ui';
 import { services } from '../services';
 import { categories, type Category, type Photo, type SiteContent } from '../services/site.types';
+import { Lightbox } from './Lightbox';
 import { safeUrl } from './safeUrl';
 
 // formes de la maquette, dans l'ordre des photos (dimensions mobiles, puis ordinateur)
@@ -19,7 +20,7 @@ const shapes = [
 const mobileColumns = [[0, 3, 4], [1, 2, 5]];
 const desktopColumns = [[0, 3], [1, 4], [2, 5]];
 
-function Mosaic({ photos, columns, className }: { photos: Photo[]; columns: number[][]; className: string }) {
+function Mosaic({ photos, columns, className, onOpen }: { photos: Photo[]; columns: number[][]; className: string; onOpen: (index: number) => void }) {
   const groups = Array.from({ length: Math.ceil(photos.length / 6) }, (_, i) => photos.slice(i * 6, i * 6 + 6));
   return (
     <div className={`flex-col gap-3 md:gap-5 ${className}`}>
@@ -31,6 +32,7 @@ function Mosaic({ photos, columns, className }: { photos: Photo[]; columns: numb
                 <li key={group[i].id} className={`relative overflow-hidden ${shapes[i]}`}>
                   {group[i].image && <img src={group[i].image} alt={group[i].title} className="absolute inset-0 h-full w-full object-cover" />}
                   <span className={`absolute bottom-3 whitespace-nowrap rounded-full bg-raised px-3 py-1 text-xs ${i === 4 ? 'left-1/2 bottom-5 -translate-x-1/2' : 'left-3'}`}>{group[i].title}</span>
+                  <button type="button" aria-label={`Agrandir ${group[i].title}`} className="absolute inset-0" onClick={() => onOpen(g * 6 + i)} />
                 </li>
               ))}
             </ul>
@@ -53,6 +55,7 @@ export function Vitrine() {
   const [menu, setMenu] = useState(false);
   const [filter, setFilter] = useState<Category | 'Toutes'>('Toutes');
   const [count, setCount] = useState(6);
+  const [viewing, setViewing] = useState<number | null>(null);
 
   const load = useCallback(() => {
     setFailed(false);
@@ -174,8 +177,8 @@ export function Vitrine() {
         </div>
         {shown.length === 0 ? <StateView title="Aucune photo pour le moment." /> : (
           <>
-            <Mosaic photos={shown.slice(0, count)} columns={mobileColumns} className="flex md:hidden" />
-            <Mosaic photos={shown.slice(0, count)} columns={desktopColumns} className="hidden md:flex" />
+            <Mosaic photos={shown.slice(0, count)} columns={mobileColumns} className="flex md:hidden" onOpen={setViewing} />
+            <Mosaic photos={shown.slice(0, count)} columns={desktopColumns} className="hidden md:flex" onOpen={setViewing} />
           </>
         )}
         {shown.length > count && <div className="mt-8 text-center"><Button className="w-full sm:w-auto" variant="outline" onClick={() => setCount(count + 6)}>Afficher plus de photos</Button></div>}
@@ -185,7 +188,7 @@ export function Vitrine() {
         <div className="space-y-4">
           <div><Eyebrow>Contact</Eyebrow><h2 className="font-display text-5xl font-light md:text-7xl">Rejoignez-<span className="block text-secondary">nous</span></h2></div>
           <p className="max-w-xs text-ink-soft">Écrivez-nous sur WhatsApp pour une première séance ou toute question.</p>
-          <a className="flex h-32 w-32 flex-col items-center justify-center rounded-full bg-green-500 p-3 text-center text-xs font-semibold text-white ring-4 ring-brand/20" href={whatsapp}><span aria-hidden="true" className="text-xl">↗</span>Contacter sur WhatsApp</a>
+          <a className="flex h-32 w-32 flex-col items-center justify-center rounded-full bg-brand p-3 text-center text-xs font-semibold text-white ring-4 ring-brand/20" href={whatsapp}><span aria-hidden="true" className="text-xl">↗</span>Contacter sur WhatsApp</a>
           <p className="text-sm text-ink-soft">{c.contact.phone} · {c.contact.email}<br />{c.contact.place}</p>
         </div>
         <div className="divide-y divide-line">
@@ -197,6 +200,8 @@ export function Vitrine() {
           ))}
         </div>
       </section>
+
+      {viewing !== null && <Lightbox photos={shown} start={viewing} onClose={() => setViewing(null)} />}
 
       <footer className="relative bg-vitrine-deep px-5 py-10 text-white">
         <Stripes />
