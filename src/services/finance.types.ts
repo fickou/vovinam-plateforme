@@ -1,7 +1,8 @@
 export const methods = { cash: 'Espèces', wave: 'Wave', transfer: 'Virement', other: 'Autre' } as const;
 export type Method = keyof typeof methods;
+export const paymentTypes = { registration: 'Inscription', monthly: 'Mensuelle', other: 'Autre' } as const;
 export interface Payment {
-  id: string; memberId: string; seasonId: string; type: 'registration' | 'monthly'; month?: number;
+  id: string; memberId: string; seasonId: string; type: 'registration' | 'monthly' | 'other'; month?: number;
   amount: number; method: Method; date: string; status: 'validated' | 'pending'; proof: string; notes: string;
 }
 export const expenseCategories = { '604': 'Achats', '613': 'Locations', '624': 'Transports', '628': 'Frais divers' } as const;

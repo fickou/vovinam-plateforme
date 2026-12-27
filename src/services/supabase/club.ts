@@ -54,7 +54,7 @@ export function createSupabaseClub(db: SupabaseClient): { members: MemberService
       return (data as BoardRow[]).map(toPost);
     },
     nominate: async (p) => check(await db.from('board_members').insert({ season_id: p.seasonId, member_id: p.memberId, position: p.position }).select('id'),
-      { '23505': 'Ce poste est déjà occupé, ou ce membre a déjà un poste cette saison.' }),
+      { '23505': 'Ce membre occupe déjà ce poste.' }),
     remove: async (id) => check(await db.from('board_members').delete().eq('id', id).select('id')),
   };
 

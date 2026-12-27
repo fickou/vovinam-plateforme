@@ -62,9 +62,8 @@ export function createMockClub(scenario: () => Scenario, delay: number, user: ()
   const boardService: BoardService = {
     list: () => read(posts, []),
     nominate: async (post) => {
-      const same = posts.filter((p) => p.seasonId === post.seasonId);
-      if (same.some((p) => p.memberId === post.memberId)) fail('Ce membre a déjà un poste cette saison.');
-      if (same.some((p) => p.position === post.position)) fail('Ce poste est déjà occupé.');
+      // cumul permis : on refuse seulement la même personne au même poste
+      if (posts.some((p) => p.seasonId === post.seasonId && p.memberId === post.memberId && p.position === post.position)) fail('Ce membre occupe déjà ce poste.');
       posts = [...posts, { ...post, id: `b${next++}` }];
     },
     remove: async (id) => { posts = posts.filter((p) => p.id !== id); },

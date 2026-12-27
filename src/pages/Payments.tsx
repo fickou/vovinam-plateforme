@@ -6,7 +6,7 @@ import { Alert, inputClass, Label, Modal, ModalFooter } from '../components/Moda
 import { Badge, Button, PageHeader, Stat, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
 import { services } from '../services';
-import { methods, type Method, type Payment } from '../services/finance.types';
+import { methods, paymentTypes, type Method, type Payment } from '../services/finance.types';
 import type { Role } from '../types';
 import { date, money, monthNames, seasonMonths, today } from './format';
 import { readImage } from './readImage';
@@ -126,7 +126,7 @@ export function Payments({ role }: { role: Role }) {
             <li key={p.id} className="space-y-2 rounded-lg border border-line bg-raised p-4">
               <div className="flex items-center justify-between gap-2"><p className="font-semibold">{name(p.memberId)}</p>
                 <Badge tone={p.status === 'validated' ? 'success' : 'pending'}>{p.status === 'validated' ? 'Validé' : 'En attente'}</Badge></div>
-              <p className="text-xs text-ink-soft">{p.type === 'monthly' && p.month ? `Mensuelle · ${monthNames[p.month - 1]}` : 'Inscription'}</p>
+              <p className="text-xs text-ink-soft">{p.month ? `Mensuelle · ${monthNames[p.month - 1]}` : paymentTypes[p.type]}</p>
               <p className="font-mono text-2xl font-bold">{money(p.amount)}</p>
               <p className="flex justify-between text-xs text-ink-muted"><span>{methods[p.method]} · {date(p.date)}</span>
                 {p.proof && <button type="button" className="text-secondary" onClick={() => setViewing({ payment: p, mode: 'proof' })}>Voir le justificatif</button>}</p>
@@ -148,7 +148,7 @@ export function Payments({ role }: { role: Role }) {
                 {shown.map((p) => (
                   <tr key={p.id}>
                     <td><button type="button" className="hover:underline" onClick={() => setViewing({ payment: p, mode: 'details' })}>{name(p.memberId)}</button></td>
-                    <td>{p.type === 'monthly' ? 'Mensuelle' : 'Inscription'}</td>
+                    <td>{paymentTypes[p.type]}</td>
                     <td>{p.month ? monthNames[p.month - 1] : '—'}</td>
                     <td className="font-mono font-bold !text-ink">{money(p.amount)}</td><td>{methods[p.method]}</td><td>{date(p.date)}</td>
                     <td><Badge tone={p.status === 'validated' ? 'success' : 'pending'}>{p.status === 'validated' ? 'Validé' : 'En attente'}</Badge></td>
@@ -236,7 +236,7 @@ export function Payments({ role }: { role: Role }) {
           {viewing.mode === 'proof' && <img src={viewing.payment.proof} alt="Justificatif Wave" className="max-h-[70vh] w-full object-contain" />}
           {viewing.mode === 'details' && (
             <dl className="grid grid-cols-2 gap-2 text-sm">
-              {[['Membre', name(viewing.payment.memberId)], ['Type', viewing.payment.type === 'monthly' ? 'Mensuelle' : 'Inscription'],
+              {[['Membre', name(viewing.payment.memberId)], ['Type', paymentTypes[viewing.payment.type]],
                 ['Montant', money(viewing.payment.amount)], ['Méthode', methods[viewing.payment.method]], ['Date', date(viewing.payment.date)],
                 ['Notes', viewing.payment.notes || '—']].map(([k, v]) => <div key={k} className="contents"><dt className="text-ink-muted">{k}</dt><dd>{v}</dd></div>)}
             </dl>
