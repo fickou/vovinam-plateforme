@@ -43,6 +43,8 @@ export function App() {
         <Route path="/connexion" element={user ? <Navigate to="/app" replace /> : <Login onUser={setUser} />} />
         <Route path="/demande-acces" element={<RequestAccess />} />
         <Route path="/definir-mot-de-passe" element={<SetPassword />} />
+        {/* déconnecté, toute adresse interne ramène à la connexion */}
+        {!user && <Route path="/app/*" element={<Navigate to="/connexion" replace />} />}
         <Route path="/app" element={user ? <AppLayout user={user} onUser={setUser} /> : <Navigate to="/connexion" replace />}>
           <Route index element={!user || user.role === 'member' ? <Navigate to="/app/mon-espace" replace /> : <Dashboard role={user.role} />} />
           {user && access(user.role, 'club') !== 'none' && (
