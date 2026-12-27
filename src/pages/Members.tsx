@@ -19,6 +19,9 @@ export function Members({ role }: { role: Role }) {
   const [editing, setEditing] = useState<Member | 'new' | null>(null);
   const [failure, setFailure] = useState('');
   const canWrite = access(role, 'club') === 'write';
+  const canInvite = access(role, 'roles') === 'write';
+  const [notice, setNotice] = useState('');
+  const [sending, setSending] = useState(false);
 
   if (error) return <StateView title={error} action={<Button onClick={reload}>Réessayer</Button>} />;
   if (!data) return <StateView title="Chargement…" />;
@@ -40,6 +43,31 @@ export function Members({ role }: { role: Role }) {
     setEditing(null);
     reload();
   }
+
+  /** Envoie les invitations une par une ; s'arrête à la première erreur (limite d'envoi, adresse refusée). */
+  async function invite(list: Member[]) {
+    setSending(true);
+    setFailure('');
+    setNotice('');
+    let sent = 0;
+    try {
+      for (const m of list) {
+        await services.users.create({ firstName: m.firstName, lastName: m.lastName, email: m.email.trim().toLowerCase(), role: 'member' });
+        sent += 1;
+      }
+    } catch (err) {
+      const m = list[sent];
+      setFailure(`${m.firstName} ${m.lastName} : ${(err as { message: string }).message}`);
+    }
+    setNotice(sent ? `${sent} invitation(s) envoyée(s).` : '');
+    setSending(false);
+    reload();
+  }
+  const actions = (m: Member) => [
+    ...(canInvite && !m.userId && m.email ? [{ label: 'Envoyer l’invitation', onSelect: () => { if (window.confirm(`Envoyer l’invitation à ${m.email} ?`)) invite([m]); } }] : []),
+    { label: 'Modifier', onSelect: () => { setFailure(''); setEditing(m); } },
+    { label: 'Supprimer', danger: true, onSelect: () => remove(m) },
+  ];
 
   async function remove(m: Member) {
     if (!window.confirm(`Supprimer ${m.firstName} ${m.lastName} ?`)) return;
@@ -75,6 +103,23 @@ export function Members({ role }: { role: Role }) {
         </select>
       </div>
       {!editing && <Alert text={failure} />}
+      {notice && <p role="status" className="rounded-md bg-success-subtle p-3 text-sm text-success">{notice}</p>}
+      {canInvite && (() => {
+        const waiting = data.filter((m) => !m.userId && m.email && m.status !== 'former');
+        const missing = data.filter((m) => !m.userId && !m.email && m.status !== 'former').length;
+        if (waiting.length === 0 && missing === 0) return null;
+        // 25 par envoi : Supabase limite le nombre d'e-mails par heure
+        const batch = waiting.slice(0, 25);
+        return (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-raised p-4 text-sm print:hidden">
+            <p>{waiting.length} membre(s) à inviter · {missing} sans adresse e-mail</p>
+            {batch.length > 0 && <Button variant="outline" disabled={sending}
+              onClick={() => { if (window.confirm(`Envoyer ${batch.length} invitation(s) par e-mail ?`)) invite(batch); }}>
+              {sending ? 'Envoi en cours…' : `Inviter ${batch.length} membre(s)`}
+            </Button>}
+          </div>
+        );
+      })()}
       {data.length === 0 ? <StateView title="Aucun membre pour le moment." /> : shown.length === 0 ? <StateView title="Aucun résultat." /> : (
         <>
         <ul className="space-y-3 sm:hidden">
@@ -85,10 +130,7 @@ export function Members({ role }: { role: Role }) {
               <p className="flex gap-4 text-xs text-ink-soft"><span className="font-mono">{m.phone || '—'}</span>Grade : {m.grade || '—'}</p>
               <div className="flex items-center justify-end gap-3">
                 {m.status === 'new' && m.phone && <a className="flex-1 rounded-md border border-line-strong/70 py-2 text-center text-sm font-semibold" target="_blank" rel="noopener noreferrer" href={whatsappLink(m.phone, `Bonjour ${m.firstName}, bienvenue au club Vovinam UGB.`)}>Envoyer un message WhatsApp</a>}
-                {canWrite && <RowMenu label={`Actions pour ${m.firstName} ${m.lastName}`} items={[
-                  { label: 'Modifier', onSelect: () => { setFailure(''); setEditing(m); } },
-                  { label: 'Supprimer', danger: true, onSelect: () => remove(m) },
-                ]} />}
+                {canWrite && <RowMenu label={`Actions pour ${m.firstName} ${m.lastName}`} items={actions(m)} />}
               </div>
             </li>
           ))}
@@ -107,10 +149,7 @@ export function Members({ role }: { role: Role }) {
                     <td>{date(m.joinedOn)}</td>
                     <td className="text-right print:hidden">
                       {m.status === 'new' && m.phone && <a className="mr-3 font-semibold text-ink" target="_blank" rel="noopener noreferrer" href={whatsappLink(m.phone, `Bonjour ${m.firstName}, bienvenue au club Vovinam UGB.`)}>WhatsApp</a>}
-                      {canWrite && <RowMenu label={`Actions pour ${m.firstName} ${m.lastName}`} items={[
-                        { label: 'Modifier', onSelect: () => { setFailure(''); setEditing(m); } },
-                        { label: 'Supprimer', danger: true, onSelect: () => remove(m) },
-                      ]} />}
+                      {canWrite && <RowMenu label={`Actions pour ${m.firstName} ${m.lastName}`} items={actions(m)} />}
                     </td>
                   </tr>
                 ))}

@@ -7,7 +7,7 @@ export interface BoardPost { id: string; seasonId: string; memberId: string; pos
 export interface Profile { firstName: string; lastName: string; email: string; phone: string; birthDate: string; photo: string }
 export interface MySpaceData { member: Member | null; season: Season | null; payments: Payment[] }
 
-export type NewMember = Omit<Member, 'id' | 'memberNumber'>;
+export type NewMember = Omit<Member, 'id' | 'memberNumber' | 'userId'>;
 
 export interface MemberService {
   list(): Promise<Member[]>;
