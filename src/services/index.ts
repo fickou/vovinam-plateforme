@@ -5,6 +5,7 @@ import { createSupabase } from './supabase/client';
 import { createSupabaseClub } from './supabase/club';
 import { createSupabaseFinance } from './supabase/finance';
 import { createSupabaseMe } from './supabase/me';
+import { listenToChanges } from './supabase/realtime';
 import { createSupabaseOrders } from './supabase/orders';
 import { createSupabaseSite } from './supabase/site';
 import { createSupabaseUsers } from './supabase/users';
@@ -22,6 +23,7 @@ function build(): Services {
   const mock = createMockServices(getScenario);
   if (isMock) return mock;
   const db = createSupabase();
+  listenToChanges(db);
   const auth = createSupabaseAuth(db, async (user) => {
     // les domaines encore fictifs suivent le rôle réel
     if (user) await mock.auth.switchRole(user.role);

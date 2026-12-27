@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { subscribe } from '../services/live';
 import { Button, StateView } from '../components/ui';
 import { services } from '../services';
 import { categories, type Category, type Photo, type SiteContent } from '../services/site.types';
@@ -64,6 +65,9 @@ export function Vitrine() {
       .catch(() => setFailed(true));
   }, []);
   useEffect(load, [load]);
+  useEffect(() => subscribe(() => {
+    Promise.all([services.site.getContent(), services.site.listPhotos()]).then(([c, photos]) => setData({ c, photos })).catch(() => {});
+  }), []);
 
   if (failed) return <StateView title="Le site n’a pas pu être chargé." action={<Button onClick={load}>Réessayer</Button>} />;
   if (!data) return <StateView title="Chargement…" />;
@@ -201,7 +205,7 @@ export function Vitrine() {
         </div>
       </section>
 
-      {viewing !== null && <Lightbox photos={shown} start={viewing} onClose={() => setViewing(null)} />}
+      {viewing !== null && viewing < shown.length && <Lightbox key={shown.length} photos={shown} start={viewing} onClose={() => setViewing(null)} />}
 
       <footer className="relative bg-vitrine-deep px-5 py-10 text-white">
         <Stripes />

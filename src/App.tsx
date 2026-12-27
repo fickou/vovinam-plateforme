@@ -29,11 +29,14 @@ import { Design, Missing } from './pages/Simple';
 import { SiteAdmin } from './pages/SiteAdmin';
 import { Vitrine } from './pages/Vitrine';
 import { services } from './services';
+import { subscribe } from './services/live';
 import type { User } from './types';
 
 export function App() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   useEffect(() => { services.auth.currentUser().then(setUser); }, []);
+  // nom ou rôle modifié ailleurs : le menu suit sans rechargement
+  useEffect(() => subscribe(() => { services.auth.currentUser().then((next) => { if (next) setUser(next); }).catch(() => {}); }), []);
   if (user === undefined) return null;
 
   return (
