@@ -12,6 +12,7 @@ export interface AuthService {
   signOut(): Promise<void>;
   requestAccess(request: AccessRequest): Promise<void>;
   setPassword(password: string): Promise<void>;
+  resetPassword(email: string): Promise<void>;
   switchRole(role: Role): Promise<User>; // mode mock uniquement
 }
 

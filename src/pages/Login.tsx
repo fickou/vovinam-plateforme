@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState, type FormEvent } from 'react';
 import { AuthLayout, Field } from '../components/AuthLayout';
 import { Button } from '../components/ui';
@@ -27,6 +28,7 @@ export function Login({ onUser }: { onUser: (u: User) => void }) {
         {error && <p role="alert" className="rounded-md bg-danger-subtle p-3 text-sm text-danger">{error}</p>}
         <Field label="Email" name="email" type="email" autoComplete="email" placeholder="prenom.nom@exemple.sn" required />
         <Field label="Mot de passe" name="password" type="password" autoComplete="current-password" required />
+        <Link to="/mot-de-passe-oublie" className="self-end text-sm text-secondary">Mot de passe oublié ?</Link>
         <Button type="submit" disabled={busy}>{busy ? 'Connexion…' : 'Se connecter'}</Button>
         {isMock && <p className="text-xs text-ink-muted">Démo : admin@demo.sn, treasurer@demo.sn, coach@demo.sn ou member@demo.sn, mot de passe demo1234.</p>}
       </form>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { access } from './auth/permissions';
 import { AppLayout } from './components/AppLayout';
+import { ForgotPassword } from './pages/ForgotPassword';
 import { Login } from './pages/Login';
 import { Balance } from './pages/Balance';
 import { Analytics } from './pages/Analytics';
@@ -41,6 +42,7 @@ export function App() {
         <Route path="/" element={<Vitrine />} />
         <Route path="/commande/:id" element={<PublicOrder />} />
         <Route path="/connexion" element={user ? <Navigate to="/app" replace /> : <Login onUser={setUser} />} />
+        <Route path="/mot-de-passe-oublie" element={<ForgotPassword />} />
         <Route path="/demande-acces" element={<RequestAccess />} />
         <Route path="/definir-mot-de-passe" element={<SetPassword />} />
         {/* déconnecté, toute adresse interne ramène à la connexion */}
