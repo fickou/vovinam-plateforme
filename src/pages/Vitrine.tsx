@@ -185,7 +185,7 @@ export function Vitrine() {
         <div className="space-y-4">
           <div><Eyebrow>Contact</Eyebrow><h2 className="font-display text-5xl font-light md:text-7xl">Rejoignez-<span className="block text-secondary">nous</span></h2></div>
           <p className="max-w-xs text-ink-soft">Écrivez-nous sur WhatsApp pour une première séance ou toute question.</p>
-          <a className="flex h-32 w-32 flex-col items-center justify-center rounded-full bg-brand p-3 text-center text-xs font-semibold text-white ring-4 ring-brand/20" href={whatsapp}><span aria-hidden="true" className="text-xl">↗</span>Contacter sur WhatsApp</a>
+          <a className="flex h-32 w-32 flex-col items-center justify-center rounded-full bg-green-500 p-3 text-center text-xs font-semibold text-white ring-4 ring-brand/20" href={whatsapp}><span aria-hidden="true" className="text-xl">↗</span>Contacter sur WhatsApp</a>
           <p className="text-sm text-ink-soft">{c.contact.phone} · {c.contact.email}<br />{c.contact.place}</p>
         </div>
         <div className="divide-y divide-line">

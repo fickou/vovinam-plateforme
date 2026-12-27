@@ -13,7 +13,7 @@ const fetchBoard = async () => {
   const [posts, seasons, members] = await Promise.all([services.board.list(), services.seasons.list(), services.members.list()]);
   return { posts, seasons, members };
 };
-const rank = (position: string) => (positions as readonly string[]).indexOf(position);
+const rank = (position: string) => { const i = (positions as readonly string[]).indexOf(position); return i < 0 ? positions.length : i; };
 
 export function Board({ role }: { role: Role }) {
   const { data, error, reload } = useLoad(fetchBoard);

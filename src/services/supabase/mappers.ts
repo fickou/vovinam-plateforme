@@ -31,7 +31,7 @@ export interface PaymentRow {
   method: Payment['method']; status: string; paid_on: string; proof_path: string | null; notes: string | null;
 }
 export const toPayment = (r: PaymentRow, proof = ''): Payment => ({
-  id: r.id, memberId: r.member_id, seasonId: r.season_id, type: r.type === 'monthly' ? 'monthly' : 'registration',
+  id: r.id, memberId: r.member_id, seasonId: r.season_id, type: r.type === 'monthly' || r.type === 'registration' ? r.type : 'other',
   month: r.month ?? undefined, amount: r.amount, method: r.method, date: r.paid_on,
   status: r.status === 'validated' ? 'validated' : 'pending', proof, notes: r.notes ?? '',
 });
