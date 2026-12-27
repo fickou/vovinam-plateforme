@@ -70,6 +70,10 @@ export function createMockServices(scenario: () => Scenario, delay = 300): Servi
         admin.addRequest(request);
       },
       setPassword: async () => { await wait(); },
+      resetPassword: async (email) => {
+        await wait();
+        if (email.trim().toLowerCase() === 'erreur@demo.sn') throw { code: 'mock_error', message: 'L’envoi a échoué. Réessayez.' };
+      },
       switchRole: async (next) => { save(next); return user(next); },
     },
     site: createMockSite(scenario, delay),

@@ -45,6 +45,11 @@ export function createSupabaseAuth(db: SupabaseClient, onUser: (user: User | nul
       const { error } = await db.auth.updateUser({ password });
       if (error) fail('password', 'Mot de passe refusé. Choisissez-en un plus long et moins courant.');
     },
+    resetPassword: async (email) => {
+      // Supabase ne dit pas si l'adresse a un compte ; seules les vraies pannes remontent
+      const { error } = await db.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${window.location.origin}/definir-mot-de-passe` });
+      if (error) fail('reset', error.status === 429 ? 'Trop de demandes : réessayez dans quelques minutes.' : 'L’envoi a échoué. Réessayez.');
+    },
     switchRole: async () => fail('demo', 'Le changement de rôle n’existe qu’en démonstration.'),
   };
 }
