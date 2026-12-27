@@ -4,6 +4,7 @@ import { AuthLayout, Field } from '../components/AuthLayout';
 import { Button } from '../components/ui';
 import { validatePassword, type Errors } from '../auth/validation';
 import { services } from '../services';
+import { initialLink } from '../services/supabase/authLink';
 import type { ServiceError } from '../types';
 
 export function SetPassword() {
@@ -30,6 +31,13 @@ export function SetPassword() {
     }
   }
 
+  if (initialLink.error) {
+    return (
+      <AuthLayout title="Lien invalide" intro="Le mot de passe n’a pas été modifié.">
+        <p role="alert" className="rounded-md bg-danger-subtle p-3 text-sm text-danger">{initialLink.error}</p>
+      </AuthLayout>
+    );
+  }
   return (
     <AuthLayout title="Définir votre mot de passe" intro="Choisissez un mot de passe pour finaliser votre compte.">
       <form onSubmit={submit} noValidate className="flex flex-col gap-3">
