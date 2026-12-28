@@ -2,6 +2,13 @@
   command = "npm run build"
   publish = "dist"
 
+# l'ancienne adresse Netlify renvoie vers le domaine (une seule adresse pour Google)
+[[redirects]]
+  from = "https://vovinam-club-ugb.netlify.app/*"
+  to = "https://www.vovinamugb.com/:splat"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
