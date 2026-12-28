@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /app
+Disallow: /definir-mot-de-passe
+
+Sitemap: https://www.vovinamugb.com/sitemap.xml
