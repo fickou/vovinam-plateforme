@@ -86,7 +86,7 @@ export function Members({ role }: { role: Role }) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Membres" subtitle="Fichier des pratiquants du club (données fictives)" add={canWrite ? { label: 'Ajouter un membre', onClick: () => { setFailure(''); setEditing('new'); } } : undefined}>
+      <PageHeader title="Membres" subtitle="Fichier des pratiquants du club" add={canWrite ? { label: 'Ajouter un membre', onClick: () => { setFailure(''); setEditing('new'); } } : undefined}>
         <Button variant="outline" className="max-sm:!hidden" onClick={() => window.print()}>Imprimer</Button>
       </PageHeader>
       {!canWrite && <p className="rounded-md bg-secondary-subtle px-4 py-3 text-sm text-secondary">Consultation seule : la gestion des membres est réservée aux administrateurs.</p>}

@@ -87,15 +87,16 @@ export function AppLayout({ user, onUser }: { user: User; onUser: (u: User | nul
       <main ref={main} className="app-main min-w-0 flex-1 p-4 md:p-10">
         <div className="mx-auto max-w-[1100px]"><Outlet key={`${scenario}-${user.role}`} /></div>
       </main>
+      {isMock && (
       <details className="fixed bottom-3 right-3 z-30 rounded-md border border-line bg-raised px-3 py-2 text-xs shadow-lg print:hidden">
         <summary className="cursor-pointer font-semibold">Démo</summary>
         <div className="mt-2 flex flex-col gap-2">
-          {isMock && <label>Rôle{' '}
+          <label>Rôle{' '}
             <select className="rounded-sm border border-line-strong p-1" value={user.role}
               onChange={async (e) => onUser(await services.auth.switchRole(e.target.value as Role))}>
               {roles.map((r) => <option key={r} value={r}>{roleLabels[r]}</option>)}
             </select>
-          </label>}
+          </label>
           <label>État{' '}
             <select className="rounded-sm border border-line-strong p-1" value={scenario}
               onChange={(e) => { const s = e.target.value as Scenario; setScenario(s); setLocal(s); }}>
@@ -104,6 +105,7 @@ export function AppLayout({ user, onUser }: { user: User; onUser: (u: User | nul
           </label>
         </div>
       </details>
+      )}
     </div>
   );
 }

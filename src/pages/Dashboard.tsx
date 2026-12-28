@@ -46,7 +46,7 @@ export function Dashboard({ role }: { role: Role }) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Tableau de bord" subtitle="Vue d’ensemble du club (données fictives)."><Badge tone="info">Saison active</Badge></PageHeader>
+      <PageHeader title="Tableau de bord" subtitle="Vue d’ensemble du club."><Badge tone="info">Saison active</Badge></PageHeader>
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Stat label="Membres actifs" value={active} hint={`sur ${data.members.length} inscrits`} />
         {manages ? (

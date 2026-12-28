@@ -13,7 +13,7 @@ export function validateRequest(r: AccessRequest): Errors {
 
 export function validatePassword(password: string, confirmation: string): Errors {
   const errors: Errors = {};
-  if (password.length < 6) errors.password = '6 caractères minimum';
+  if (password.length < 8) errors.password = '8 caractères minimum';
   if (password !== confirmation) errors.confirmation = 'Les mots de passe ne correspondent pas';
   return errors;
 }
