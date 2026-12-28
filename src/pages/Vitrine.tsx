@@ -104,7 +104,7 @@ export function Vitrine() {
             <a className="text-center rounded-md border border-line-strong px-5 py-3 text-sm font-semibold" href={safeUrl(c.hero.secondaryLink)}>{c.hero.secondaryLabel}</a>
           </div>
         </div>
-        <img src={c.hero.image || '/logo.png'} alt="Logo du club" className="mx-auto w-full max-w-sm" />
+        <img src={c.hero.image || '/logo.png'} alt="Logo du club" className="mx-auto w-full max-w-lg md:max-w-2xl h-auto" />
       </section>
 
       <div className="relative bg-vitrine-deep text-white">
