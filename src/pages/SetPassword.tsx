@@ -42,7 +42,7 @@ export function SetPassword() {
     <AuthLayout title="Définir votre mot de passe" intro="Choisissez un mot de passe pour finaliser votre compte.">
       <form onSubmit={submit} noValidate className="flex flex-col gap-3">
         {failure && <p role="alert" className="rounded-md bg-danger-subtle p-3 text-sm text-danger">{failure}</p>}
-        <Field label="Nouveau mot de passe" name="password" type="password" autoComplete="new-password" hint="6 caractères minimum" error={errors.password} />
+        <Field label="Nouveau mot de passe" name="password" type="password" autoComplete="new-password" hint="8 caractères minimum" error={errors.password} />
         <Field label="Confirmation" name="confirmation" type="password" autoComplete="new-password" error={errors.confirmation} />
         <Button type="submit" disabled={busy}>{busy ? 'Enregistrement…' : 'Enregistrer le mot de passe'}</Button>
       </form>

@@ -98,7 +98,7 @@ export function Payments({ role }: { role: Role }) {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Paiements" subtitle="Encaissements de la saison active (données fictives)" add={canWrite ? { label: 'Nouveau paiement', onClick: () => open('manual') } : undefined}>
+      <PageHeader title="Paiements" subtitle="Encaissements de la saison active" add={canWrite ? { label: 'Nouveau paiement', onClick: () => open('manual') } : undefined}>
         {canWrite && <Button variant="outline" onClick={() => open('wave')}>Payer avec Wave</Button>}
       </PageHeader>
       <div className="grid grid-cols-3 rounded-lg border border-line bg-raised p-4 text-center sm:hidden">
