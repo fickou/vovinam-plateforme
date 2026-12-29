@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { BoardService, MemberService, SeasonService } from '../club.types';
+import { fetchAll } from './fetchAll';
 import { fail } from './client';
 import { fromMember, toMember, toPost, toSeason, type BoardRow, type MemberRow, type SeasonRow } from './mappers';
 
@@ -12,7 +13,7 @@ function check(result: { data: unknown[] | null; error: { code?: string; message
 export function createSupabaseClub(db: SupabaseClient): { members: MemberService; seasons: SeasonService; board: BoardService } {
   const members: MemberService = {
     list: async () => {
-      const { data, error } = await db.from('members').select('*').order('last_name').order('first_name');
+      const { data, error } = await fetchAll((from, to) => db.from('members').select('*').order('last_name').order('first_name').order('id').range(from, to));
       if (error) return fail('load', 'Chargement des membres impossible.');
       return (data as MemberRow[]).map(toMember);
     },

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Campaign, OrderService } from '../orders.types';
+import { fetchAll } from './fetchAll';
 import { fail } from './client';
 import { upload } from './files';
 
@@ -36,7 +37,7 @@ export function createSupabaseOrders(db: SupabaseClient): OrderService {
       return (campaigns.data as CampaignRow[]).map((r) => toCampaign(r, costs.data.find((x) => x.campaign_id === r.id)?.unit_cost ?? 0));
     },
     orders: async () => {
-      const { data, error } = await db.from('orders').select('*').order('created_at', { ascending: false });
+      const { data, error } = await fetchAll((from, to) => db.from('orders').select('*').order('created_at', { ascending: false }).order('id').range(from, to));
       if (error) return fail('load', 'Chargement des commandes impossible.');
       return data.map((o) => ({
         id: o.id, campaignId: o.campaign_id, firstName: o.first_name, lastName: o.last_name, phone: o.phone, size: o.size,

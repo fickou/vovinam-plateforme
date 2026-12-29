@@ -1,3 +1,4 @@
+import { Paginated } from '../components/Paginated';
 import { MobileList } from '../components/MobileList';
 import { useState, type FormEvent } from 'react';
 import { access } from '../auth/permissions';
@@ -7,6 +8,7 @@ import { inputClass, Label, Modal, ModalFooter } from '../components/Modal';
 import { Badge, Button, Card, PageHeader, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
 import { services } from '../services';
+import type { Entry, ListExpense } from '../services/finance.types';
 import type { Role } from '../types';
 import { exportListPng } from './exportPng';
 import { date, money, today } from './format';
@@ -91,32 +93,36 @@ export function Cotisations({ role }: { role: Role }) {
               {total('Total collecté', collected)}{total('Total dépensé', spent)}{total('Solde', collected - spent, collected >= spent ? 'text-success' : 'text-danger')}
             </div>
             <Tabs value={tab} onChange={setTab} items={[{ id: 'entries', label: `Entrées (${entries.length})` }, { id: 'expenses', label: `Dépenses (${expenses.length})` }]} />
-            <div>
-              <MobileList items={tab === 'entries'
-  ? entries.map((e) => ({ key: e.id, title: `${e.firstName} ${e.lastName}`, aside: <Badge tone={e.memberId ? 'info' : 'neutral'}>{e.memberId ? 'Membre' : 'Externe'}</Badge>, lines: [e.club || '—'], big: money(e.amount), actions: trash(e.id) }))
-  : expenses.map((e) => ({ key: e.id, title: e.description, lines: [date(e.date)], big: money(e.amount), actions: trash(e.id) }))} />
-              <div className="table-card max-sm:hidden">
-                <div className="overflow-x-auto">
-                  {tab === 'entries' ? (
-                    <table className="data-table">
-                      <thead><tr>{['Nom', 'Prénom', 'Club', 'Origine', 'Montant', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
-                      <tbody>{entries.map((e) => (
-                        <tr key={e.id}><td>{e.lastName}</td><td>{e.firstName}</td><td>{e.club || '—'}</td>
-                          <td><Badge tone={e.memberId ? 'info' : 'neutral'}>{e.memberId ? 'Membre' : 'Externe'}</Badge></td>
-                          <td className="font-mono font-bold !text-ink">{money(e.amount)}</td><td>{trash(e.id)}</td></tr>
-                      ))}</tbody>
-                    </table>
-                  ) : (
-                    <table className="data-table">
-                      <thead><tr>{['Description', 'Date', 'Montant', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
-                      <tbody>{expenses.map((e) => (
-                        <tr key={e.id}><td>{e.description}</td><td>{date(e.date)}</td><td className="font-mono font-bold !text-ink">{money(e.amount)}</td><td>{trash(e.id)}</td></tr>
-                      ))}</tbody>
-                    </table>
-                  )}
+            <Paginated items={(tab === 'entries' ? entries : expenses) as (Entry | ListExpense)[]} resetKey={`${list.id}|${tab}`}>
+              {(rows) => (
+                <div>
+                  <MobileList items={tab === 'entries'
+      ? (rows as Entry[]).map((e) => ({ key: e.id, title: `${e.firstName} ${e.lastName}`, aside: <Badge tone={e.memberId ? 'info' : 'neutral'}>{e.memberId ? 'Membre' : 'Externe'}</Badge>, lines: [e.club || '—'], big: money(e.amount), actions: trash(e.id) }))
+      : (rows as ListExpense[]).map((e) => ({ key: e.id, title: e.description, lines: [date(e.date)], big: money(e.amount), actions: trash(e.id) }))} />
+                  <div className="table-card max-sm:hidden">
+                    <div className="overflow-x-auto">
+                      {tab === 'entries' ? (
+                        <table className="data-table">
+                          <thead><tr>{['Nom', 'Prénom', 'Club', 'Origine', 'Montant', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                          <tbody>{(rows as Entry[]).map((e) => (
+                            <tr key={e.id}><td>{e.lastName}</td><td>{e.firstName}</td><td>{e.club || '—'}</td>
+                              <td><Badge tone={e.memberId ? 'info' : 'neutral'}>{e.memberId ? 'Membre' : 'Externe'}</Badge></td>
+                              <td className="font-mono font-bold !text-ink">{money(e.amount)}</td><td>{trash(e.id)}</td></tr>
+                          ))}</tbody>
+                        </table>
+                      ) : (
+                        <table className="data-table">
+                          <thead><tr>{['Description', 'Date', 'Montant', ''].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                          <tbody>{(rows as ListExpense[]).map((e) => (
+                            <tr key={e.id}><td>{e.description}</td><td>{date(e.date)}</td><td className="font-mono font-bold !text-ink">{money(e.amount)}</td><td>{trash(e.id)}</td></tr>
+                          ))}</tbody>
+                        </table>
+                      )}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
+              )}
+            </Paginated>
             {canWrite && (
               <Button variant="outline" className="print:hidden max-sm:w-full" onClick={() => { setMemberId(''); setDialog(tab === 'entries' ? 'entry' : 'expense'); }}>
                 {tab === 'entries' ? 'Ajouter une entrée' : 'Ajouter une dépense'}
