@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { CotisationService, OperationService, Payment, PaymentService, ReminderService } from '../finance.types';
+import { fetchAll } from './fetchAll';
 import { fail } from './client';
 import { signedUrls, upload, userId } from './files';
 import { toPayment, type PaymentRow } from './mappers';
@@ -20,7 +21,7 @@ export function createSupabaseFinance(db: SupabaseClient): {
 
   const payments: PaymentService = {
     list: async () => {
-      const { data, error } = await db.from('payments').select('*').neq('status', 'rejected').order('paid_on', { ascending: false });
+      const { data, error } = await fetchAll((from, to) => db.from('payments').select('*').neq('status', 'rejected').order('paid_on', { ascending: false }).order('id').range(from, to));
       if (error) return loadFailed();
       const rows = data as PaymentRow[];
       const urls = await signedUrls(db, 'proofs', rows.flatMap((r) => (r.proof_path ? [r.proof_path] : [])));
@@ -52,7 +53,7 @@ export function createSupabaseFinance(db: SupabaseClient): {
 
   const operations: OperationService = {
     list: async () => {
-      const { data, error } = await db.from('operations').select('*').order('happened_on', { ascending: false });
+      const { data, error } = await fetchAll((from, to) => db.from('operations').select('*').order('happened_on', { ascending: false }).order('id').range(from, to));
       if (error) return loadFailed();
       return data.map((o) => ({ id: o.id, seasonId: o.season_id, kind: o.kind, label: o.label, category: o.category, amount: o.amount, date: o.happened_on }));
     },
@@ -66,7 +67,7 @@ export function createSupabaseFinance(db: SupabaseClient): {
     all: async () => {
       const [lists, entries, expenses] = await Promise.all([
         db.from('cotisation_lists').select('*').order('created_at'),
-        db.from('cotisation_entries').select('*').order('created_at'),
+        fetchAll((from, to) => db.from('cotisation_entries').select('*').order('created_at').order('id').range(from, to)),
         db.from('cotisation_expenses').select('*').order('spent_on'),
       ]);
       if (lists.error || entries.error || expenses.error) return loadFailed();
@@ -93,7 +94,7 @@ export function createSupabaseFinance(db: SupabaseClient): {
 
   const reminders: ReminderService = {
     list: async () => {
-      const { data, error } = await db.from('reminders').select('*').order('sent_at', { ascending: false });
+      const { data, error } = await fetchAll((from, to) => db.from('reminders').select('*').order('sent_at', { ascending: false }).order('id').range(from, to));
       if (error) return loadFailed();
       return data.map((r) => ({ id: r.id, memberId: r.member_id, seasonId: r.season_id, amount: r.amount_due ?? 0, date: String(r.sent_at).slice(0, 10) }));
     },

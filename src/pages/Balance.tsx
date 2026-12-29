@@ -1,3 +1,4 @@
+import { Paginated } from '../components/Paginated';
 import { useState } from 'react';
 import { Badge, Button, Card, PageHeader, Stat, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
@@ -62,14 +63,18 @@ export function Balance() {
       {journal.length === 0 ? <StateView title="Aucune écriture." /> : (
         <Card>
           <h2 className="mb-2 flex justify-between font-semibold">Journal chronologique <span className="text-xs font-normal text-ink-muted">{journal.length} écritures</span></h2>
-          {journal.map((l) => (
-            <p key={l.key} className="flex flex-wrap items-center gap-4 border-t border-line py-3 text-sm">
-              <span className="w-24 text-ink-soft">{date(l.date)}</span>
-              <Badge tone={l.amount > 0 ? 'success' : 'danger'}>{l.amount > 0 ? 'Entrée' : 'Sortie'}</Badge>
-              <span className="flex-1 font-semibold">{l.label}</span>
-              <span className={`font-mono font-bold ${l.amount > 0 ? 'text-success' : 'text-danger'}`}>{l.amount > 0 ? '+' : '−'} {money(Math.abs(l.amount))}</span>
-            </p>
-          ))}
+          <Paginated items={journal} resetKey={seasonId}>
+            {(rows) => (
+              rows.map((l) => (
+                <p key={l.key} className="flex flex-wrap items-center gap-4 border-t border-line py-3 text-sm">
+                  <span className="w-24 text-ink-soft">{date(l.date)}</span>
+                  <Badge tone={l.amount > 0 ? 'success' : 'danger'}>{l.amount > 0 ? 'Entrée' : 'Sortie'}</Badge>
+                  <span className="flex-1 font-semibold">{l.label}</span>
+                  <span className={`font-mono font-bold ${l.amount > 0 ? 'text-success' : 'text-danger'}`}>{l.amount > 0 ? '+' : '−'} {money(Math.abs(l.amount))}</span>
+                </p>
+              ))
+            )}
+          </Paginated>
         </Card>
       )}
     </div>

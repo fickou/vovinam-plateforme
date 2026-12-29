@@ -1,3 +1,4 @@
+import { Paginated } from '../components/Paginated';
 import { useState, type FormEvent } from 'react';
 import { access } from '../auth/permissions';
 import { RowMenu, type MenuItem } from '../components/RowMenu';
@@ -120,56 +121,60 @@ export function Payments({ role }: { role: Role }) {
         </div>
       </div>
       {shown.length === 0 ? <StateView title={all.length === 0 ? 'Aucun paiement.' : 'Aucun résultat.'} /> : (
-        <>
-        <ul className="space-y-3 sm:hidden">
-          {shown.map((p) => (
-            <li key={p.id} className="space-y-2 rounded-lg border border-line bg-raised p-4">
-              <div className="flex items-center justify-between gap-2"><p className="font-semibold">{name(p.memberId)}</p>
-                <Badge tone={p.status === 'validated' ? 'success' : 'pending'}>{p.status === 'validated' ? 'Validé' : 'En attente'}</Badge></div>
-              <p className="text-xs text-ink-soft">{p.month ? `Mensuelle · ${monthNames[p.month - 1]}` : paymentTypes[p.type]}</p>
-              <p className="font-mono text-2xl font-bold">{money(p.amount)}</p>
-              <p className="flex justify-between text-xs text-ink-muted"><span>{methods[p.method]} · {date(p.date)}</span>
-                {p.proof && <button type="button" className="text-secondary" onClick={() => setViewing({ payment: p, mode: 'proof' })}>Voir le justificatif</button>}</p>
-              {canWrite && (
-                <div className="flex items-center gap-3">
-                  <Button className="flex-1" variant={p.status === 'pending' ? 'primary' : 'outline'}
-                    onClick={async () => { await services.payments.setStatus(p.id, p.status === 'validated' ? 'pending' : 'validated'); reload(); }}>{p.status === 'validated' ? 'Invalider' : 'Valider'}</Button>
-                  <RowMenu label={`Actions pour ${name(p.memberId)}`} items={menu(p)} />
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-        <div className="table-card max-sm:hidden">
-          <div className="overflow-x-auto">
-            <table className="data-table">
-              <thead><tr>{['Membre', 'Type', 'Mois', 'Montant', 'Méthode', 'Date', 'Statut', 'Preuve', 'Actions'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
-              <tbody>
-                {shown.map((p) => (
-                  <tr key={p.id}>
-                    <td><button type="button" className="hover:underline" onClick={() => setViewing({ payment: p, mode: 'details' })}>{name(p.memberId)}</button></td>
-                    <td>{paymentTypes[p.type]}</td>
-                    <td>{p.month ? monthNames[p.month - 1] : '—'}</td>
-                    <td className="font-mono font-bold !text-ink">{money(p.amount)}</td><td>{methods[p.method]}</td><td>{date(p.date)}</td>
-                    <td><Badge tone={p.status === 'validated' ? 'success' : 'pending'}>{p.status === 'validated' ? 'Validé' : 'En attente'}</Badge></td>
-                    <td>{p.proof ? <button type="button" className="font-semibold text-secondary" onClick={() => setViewing({ payment: p, mode: 'proof' })}>Voir</button> : '—'}</td>
-                    <td>
-                      {canWrite && (
-                        <span className="flex items-center gap-2">
-                          <button type="button" onClick={async () => { await services.payments.setStatus(p.id, p.status === 'validated' ? 'pending' : 'validated'); reload(); }}
-                            className={`h-9 w-24 rounded-md text-sm font-semibold text-ink ${p.status === 'pending' ? 'border border-line-strong/70' : ''}`}>{p.status === 'validated' ? 'Invalider' : 'Valider'}</button>
-                          <RowMenu label={`Actions pour ${name(p.memberId)}`} items={menu(p)} />
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="table-foot">{shown.length} paiement(s) · liste complète, sans pagination</p>
-        </div>
-        </>
+        <Paginated items={shown} resetKey={`${query}|${status}`}>
+          {(rows) => (
+            <>
+            <ul className="space-y-3 sm:hidden">
+              {rows.map((p) => (
+                <li key={p.id} className="space-y-2 rounded-lg border border-line bg-raised p-4">
+                  <div className="flex items-center justify-between gap-2"><p className="font-semibold">{name(p.memberId)}</p>
+                    <Badge tone={p.status === 'validated' ? 'success' : 'pending'}>{p.status === 'validated' ? 'Validé' : 'En attente'}</Badge></div>
+                  <p className="text-xs text-ink-soft">{p.month ? `Mensuelle · ${monthNames[p.month - 1]}` : paymentTypes[p.type]}</p>
+                  <p className="font-mono text-2xl font-bold">{money(p.amount)}</p>
+                  <p className="flex justify-between text-xs text-ink-muted"><span>{methods[p.method]} · {date(p.date)}</span>
+                    {p.proof && <button type="button" className="text-secondary" onClick={() => setViewing({ payment: p, mode: 'proof' })}>Voir le justificatif</button>}</p>
+                  {canWrite && (
+                    <div className="flex items-center gap-3">
+                      <Button className="flex-1" variant={p.status === 'pending' ? 'primary' : 'outline'}
+                        onClick={async () => { await services.payments.setStatus(p.id, p.status === 'validated' ? 'pending' : 'validated'); reload(); }}>{p.status === 'validated' ? 'Invalider' : 'Valider'}</Button>
+                      <RowMenu label={`Actions pour ${name(p.memberId)}`} items={menu(p)} />
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <div className="table-card max-sm:hidden">
+              <div className="overflow-x-auto">
+                <table className="data-table">
+                  <thead><tr>{['Membre', 'Type', 'Mois', 'Montant', 'Méthode', 'Date', 'Statut', 'Preuve', 'Actions'].map((h) => <th key={h}>{h}</th>)}</tr></thead>
+                  <tbody>
+                    {rows.map((p) => (
+                      <tr key={p.id}>
+                        <td><button type="button" className="hover:underline" onClick={() => setViewing({ payment: p, mode: 'details' })}>{name(p.memberId)}</button></td>
+                        <td>{paymentTypes[p.type]}</td>
+                        <td>{p.month ? monthNames[p.month - 1] : '—'}</td>
+                        <td className="font-mono font-bold !text-ink">{money(p.amount)}</td><td>{methods[p.method]}</td><td>{date(p.date)}</td>
+                        <td><Badge tone={p.status === 'validated' ? 'success' : 'pending'}>{p.status === 'validated' ? 'Validé' : 'En attente'}</Badge></td>
+                        <td>{p.proof ? <button type="button" className="font-semibold text-secondary" onClick={() => setViewing({ payment: p, mode: 'proof' })}>Voir</button> : '—'}</td>
+                        <td>
+                          {canWrite && (
+                            <span className="flex items-center gap-2">
+                              <button type="button" onClick={async () => { await services.payments.setStatus(p.id, p.status === 'validated' ? 'pending' : 'validated'); reload(); }}
+                                className={`h-9 w-24 rounded-md text-sm font-semibold text-ink ${p.status === 'pending' ? 'border border-line-strong/70' : ''}`}>{p.status === 'validated' ? 'Invalider' : 'Valider'}</button>
+                              <RowMenu label={`Actions pour ${name(p.memberId)}`} items={menu(p)} />
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="table-foot">{shown.length} paiement(s)</p>
+            </div>
+            </>
+          )}
+        </Paginated>
       )}
       {dialog && (
         <Modal title={dialog === 'wave' ? 'Payer avec Wave' : 'Nouveau paiement'} onClose={() => setDialog(null)}>
