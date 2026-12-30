@@ -9,7 +9,7 @@ export function RequestAccess() {
   const [errors, setErrors] = useState<Errors>({});
   const [failure, setFailure] = useState('');
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [sent, setSent] = useState<'received' | 'invited' | 'exists' | null>(null);
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -22,8 +22,7 @@ export function RequestAccess() {
     if (Object.keys(found).length > 0) return;
     setBusy(true);
     try {
-      await services.auth.requestAccess(request);
-      setSent(true);
+      setSent(await services.auth.requestAccess(request));
     } catch (err) {
       setFailure((err as ServiceError).message);
     } finally {
@@ -32,11 +31,14 @@ export function RequestAccess() {
   }
 
   if (sent) {
+    const message = {
+      received: ['Demande envoyée', 'Votre demande a bien été enregistrée. Un administrateur la traitera prochainement.'],
+      invited: ['Vous êtes déjà inscrit', 'Votre adresse existe déjà au club : un lien pour activer votre compte vient de vous être envoyé. Pensez aux indésirables.'],
+      exists: ['Votre compte existe', 'Un compte actif utilise déjà cette adresse. Connectez-vous, ou utilisez « Mot de passe oublié ».'],
+    }[sent];
     return (
-      <AuthLayout title="Demande envoyée" intro="Elle est maintenant en attente de validation.">
-        <p role="status" className="rounded-md bg-success-subtle p-3 text-sm text-success">
-          Votre demande a bien été enregistrée. Un administrateur la traitera prochainement.
-        </p>
+      <AuthLayout title={message[0]} intro="">
+        <p role="status" className="rounded-md bg-success-subtle p-3 text-sm text-success">{message[1]}</p>
       </AuthLayout>
     );
   }

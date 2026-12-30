@@ -25,8 +25,8 @@ BEGIN
   END;
   BEGIN
     INSERT INTO access_requests (first_name, last_name, email) VALUES ('A', 'B', 'pas-un-email');
-    RAISE EXCEPTION 'ÉCHEC : e-mail invalide accepté';
-  EXCEPTION WHEN check_violation THEN NULL;
+    RAISE EXCEPTION 'ÉCHEC : demande déposée sans passer par la fonction';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
 END $$;
 RESET ROLE;

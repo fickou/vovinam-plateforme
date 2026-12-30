@@ -34,10 +34,13 @@ export function createSupabaseAuth(db: SupabaseClient, onUser: (user: User | nul
       await onUser(null);
     },
     requestAccess: async (r) => {
-      // pas de .select() : le visiteur peut déposer une demande, pas la relire
-      const { error } = await db.from('access_requests')
-        .insert({ first_name: r.firstName, last_name: r.lastName, email: r.email, phone: r.phone || null });
-      if (error) fail('request', 'La demande n’a pas pu être envoyée. Réessayez.');
+      // la fonction serveur décide : nouvelle demande, invitation, ou compte déjà actif
+      const { data, error } = await db.functions.invoke('request-access', { body: r });
+      if (error) {
+        const detail = await (error as { context?: Response }).context?.json?.().catch(() => null);
+        return fail(detail?.code ?? 'request', detail?.message ?? 'La demande n’a pas pu être envoyée. Réessayez.');
+      }
+      return data.status as 'received' | 'invited' | 'exists';
     },
     setPassword: async (password) => {
       const { data } = await db.auth.getSession();

@@ -6,6 +6,7 @@ import { createSupabaseClub } from './supabase/club';
 import { createSupabaseFinance } from './supabase/finance';
 import { createSupabaseMe } from './supabase/me';
 import { listenToChanges } from './supabase/realtime';
+import { createSupabaseRecords } from './supabase/records';
 import { createSupabaseOrders } from './supabase/orders';
 import { createSupabaseSite } from './supabase/site';
 import { createSupabaseUsers } from './supabase/users';
@@ -29,7 +30,7 @@ function build(): Services {
     if (user) await mock.auth.switchRole(user.role);
     else await mock.auth.signOut();
   });
-  return { ...mock, auth, users: createSupabaseUsers(db), ...createSupabaseClub(db), ...createSupabaseFinance(db), ...createSupabaseMe(db),
+  return { ...mock, auth, users: createSupabaseUsers(db), ...createSupabaseClub(db), ...createSupabaseFinance(db), ...createSupabaseMe(db), ...createSupabaseRecords(db),
     orders: createSupabaseOrders(db), site: createSupabaseSite(db) };
 }
 

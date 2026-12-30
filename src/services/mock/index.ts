@@ -1,6 +1,7 @@
 import type { Role, User } from '../../types';
 import type { Services } from '../contracts';
 import { createMockAdmin } from './admin';
+import { createMockRecords } from './records';
 import { createMockClub } from './club';
 import { createMockFinance } from './finance';
 import { createMockOrders } from './orders';
@@ -38,6 +39,7 @@ export function createMockServices(scenario: () => Scenario, delay = 300): Servi
   const rule = (message: string) => { throw { code: 'rule', message }; };
 
   return {
+    ...createMockRecords(),
     users: admin.users, settings: admin.settings,
     payments: finance.payments, operations: finance.operations, cotisations: finance.cotisations, reminders: finance.reminders,
     members: { ...club.members, remove: async (id) => { if (finance.hasMember(id)) rule('Ce membre a des paiements : passez-le au statut « Ancien ».'); await club.members.remove(id); } },
@@ -67,7 +69,9 @@ export function createMockServices(scenario: () => Scenario, delay = 300): Servi
         if (request.email.trim().toLowerCase() === 'erreur@demo.sn') {
           throw { code: 'mock_error', message: 'La demande n’a pas pu être envoyée. Réessayez.' };
         }
+        if (request.email.trim().toLowerCase().endsWith('@demo.sn')) return 'exists';
         admin.addRequest(request);
+        return 'received';
       },
       setPassword: async () => { await wait(); },
       resetPassword: async (email) => {

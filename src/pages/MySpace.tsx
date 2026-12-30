@@ -1,19 +1,21 @@
 import { Badge, Button, Card, PageHeader, Stat, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
+import { GradeList } from '../components/GradeList';
 import { WaveAccount } from '../components/WaveAccount';
 import { services } from '../services';
 import { money, monthNames, seasonMonths, whatsappLink } from './format';
 
 const fetchSpace = async () => {
   const [space, settings] = await Promise.all([services.me.space(), services.settings.get()]);
-  return { ...space, clubPhone: settings.phone };
+  const grades = space.member ? await services.records.grades(space.member.id) : [];
+  return { ...space, grades, clubPhone: settings.phone };
 };
 
 export function MySpace() {
   const { data, error, reload } = useLoad(fetchSpace);
   if (error) return <StateView title={error} action={<Button onClick={reload}>Réessayer</Button>} />;
   if (!data) return <StateView title="Chargement…" />;
-  const { member, season, payments, clubPhone } = data;
+  const { member, season, payments, clubPhone, grades } = data;
   if (!season) return <StateView title="Aucune saison active." />;
   if (!member) return <StateView title="Votre compte n’est pas encore relié à une fiche membre. Contactez le bureau : votre fiche doit porter la même adresse e-mail que votre compte." />;
 
@@ -57,6 +59,10 @@ export function MySpace() {
             href={whatsappLink(clubPhone, `Bonjour, voici le justificatif Wave de ${member.firstName} ${member.lastName}.`)}>Envoyer le justificatif (WhatsApp)</a>
         </Card>
       </div>
+      <Card>
+        <h2 className="mb-2 font-semibold">Mes grades</h2>
+        <GradeList grades={grades} />
+      </Card>
     </div>
   );
 }
