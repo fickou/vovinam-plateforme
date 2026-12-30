@@ -57,6 +57,6 @@ export function createMockAdmin(scenario: () => Scenario, delay: number, user: (
   };
   return {
     users, settings: settingsService,
-    addRequest: (r: AccessRequest) => { requests = [...requests, { ...r, id: `r${next++}` }]; },
+    addRequest: (r: AccessRequest) => { requests = [...requests.filter((x) => x.email.toLowerCase() !== r.email.toLowerCase()), { ...r, id: `r${next++}` }]; },
   };
 }

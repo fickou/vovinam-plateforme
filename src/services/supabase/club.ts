@@ -15,14 +15,17 @@ export function createSupabaseClub(db: SupabaseClient): { members: MemberService
     list: async () => {
       const { data, error } = await fetchAll((from, to) => db.from('members').select('*').order('last_name').order('first_name').order('id').range(from, to));
       if (error) return fail('load', 'Chargement des membres impossible.');
-      return (data as MemberRow[]).map(toMember);
+      // visible des seuls administrateurs (les droits masquent les profils aux autres)
+      const profiles = await db.from('profiles').select('id,activated_at').not('activated_at', 'is', null);
+      const active = new Set((profiles.data ?? []).map((p) => p.id));
+      return (data as MemberRow[]).map((r) => ({ ...toMember(r), activated: Boolean(r.user_id && active.has(r.user_id)) }));
     },
     save: async (member, id) => {
       const row = fromMember(member);
       check(await (id ? db.from('members').update(row).eq('id', id) : db.from('members').insert(row)).select('id'));
     },
     remove: async (id) => check(await db.from('members').delete().eq('id', id).select('id'),
-      { '23503': 'Ce membre a des écritures ou siège au bureau : passez-le au statut « Ancien ».' }),
+      { '23503': 'Ce membre a des écritures, des grades ou siège au bureau : passez-le au statut « Ancien ».' }),
   };
 
   async function activate(id: string) {

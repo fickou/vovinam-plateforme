@@ -2,6 +2,7 @@ import { Paginated } from '../components/Paginated';
 import { useState, type FormEvent } from 'react';
 import { access } from '../auth/permissions';
 import { Alert, inputClass, Label, Modal, ModalFooter } from '../components/Modal';
+import { MemberFile } from '../components/MemberFile';
 import { RowMenu } from '../components/RowMenu';
 import { Badge, Button, PageHeader, StateView } from '../components/ui';
 import { useLoad } from '../components/useLoad';
@@ -11,6 +12,8 @@ import type { Member, Role } from '../types';
 import { date, whatsappLink } from './format';
 
 const statusLabels: Record<Member['status'], string> = { active: 'Actif', new: 'Nouveau', suspended: 'Suspendu', former: 'Ancien' };
+const accountLabels = { active: 'Activé', invited: 'Invité', none: 'Sans compte' };
+const accountState = (m: Member): keyof typeof accountLabels => (m.activated ? 'active' : m.userId ? 'invited' : 'none');
 const fetchMembers = () => services.members.list();
 
 export function Members({ role }: { role: Role }) {
@@ -22,12 +25,15 @@ export function Members({ role }: { role: Role }) {
   const canWrite = access(role, 'club') === 'write';
   const canInvite = access(role, 'roles') === 'write';
   const [notice, setNotice] = useState('');
+  const [opened, setOpened] = useState<Member | null>(null);
+  const [accountFilter, setAccountFilter] = useState('');
   const [sending, setSending] = useState(false);
 
   if (error) return <StateView title={error} action={<Button onClick={reload}>Réessayer</Button>} />;
   if (!data) return <StateView title="Chargement…" />;
   const q = query.trim().toLowerCase();
   const shown = data.filter((m) => (!status || m.status === status)
+    && (!accountFilter || accountState(m) === accountFilter)
     && (`${m.firstName} ${m.lastName}`.toLowerCase().includes(q) || m.phone.includes(q)));
   const current = editing && editing !== 'new' ? editing : null;
 
@@ -66,6 +72,7 @@ export function Members({ role }: { role: Role }) {
   }
   const actions = (m: Member) => [
     ...(canInvite && !m.userId && m.email ? [{ label: 'Envoyer l’invitation', onSelect: () => { if (window.confirm(`Envoyer l’invitation à ${m.email} ?`)) invite([m]); } }] : []),
+    { label: 'Dossier et grades', onSelect: () => setOpened(m) },
     { label: 'Modifier', onSelect: () => { setFailure(''); setEditing(m); } },
     { label: 'Supprimer', danger: true, onSelect: () => remove(m) },
   ];
@@ -102,6 +109,12 @@ export function Members({ role }: { role: Role }) {
           <option value="">Tous les statuts</option>
           {Object.entries(statusLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
+        {canInvite && (
+          <select className="field" aria-label="Compte" value={accountFilter} onChange={(e) => setAccountFilter(e.target.value)}>
+            <option value="">Tous les comptes ({data.filter((m) => m.activated).length} activés)</option>
+            {Object.entries(accountLabels).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+        )}
       </div>
       {!editing && <Alert text={failure} />}
       {notice && <p role="status" className="rounded-md bg-success-subtle p-3 text-sm text-success">{notice}</p>}
@@ -122,18 +135,19 @@ export function Members({ role }: { role: Role }) {
         );
       })()}
       {data.length === 0 ? <StateView title="Aucun membre pour le moment." /> : shown.length === 0 ? <StateView title="Aucun résultat." /> : (
-        <Paginated items={shown} resetKey={`${query}|${status}`}>
+        <Paginated items={shown} resetKey={`${query}|${status}|${accountFilter}`}>
           {(rows) => (
             <>
             <ul className="space-y-3 sm:hidden">
               {rows.map((m) => (
                 <li key={m.id} className="space-y-2 rounded-lg border border-line bg-raised p-4">
-                  <div className="flex items-center justify-between gap-2"><p className="font-semibold">{m.firstName} {m.lastName}</p>
+                  <div className="flex items-center justify-between gap-2"><button type="button" className="text-left font-semibold" onClick={() => setOpened(m)}>{m.firstName} {m.lastName}</button>
                     <Badge tone={m.status === 'active' ? 'success' : m.status === 'new' ? 'info' : m.status === 'suspended' ? 'pending' : 'neutral'}>{statusLabels[m.status]}</Badge></div>
                   <p className="flex gap-4 text-xs text-ink-soft"><span className="font-mono">{m.phone || '—'}</span>Grade : {m.grade || '—'}</p>
+              {canInvite && <p className="text-xs text-ink-muted">Compte : {accountLabels[accountState(m)]}</p>}
                   <div className="flex items-center justify-end gap-3">
                     {m.status === 'new' && m.phone && <a className="flex-1 rounded-md border border-line-strong/70 py-2 text-center text-sm font-semibold" target="_blank" rel="noopener noreferrer" href={whatsappLink(m.phone, `Bonjour ${m.firstName}, bienvenue au club Vovinam UGB.`)}>Envoyer un message WhatsApp</a>}
-                    {canWrite && <RowMenu label={`Actions pour ${m.firstName} ${m.lastName}`} items={actions(m)} />}
+                    <RowMenu label={`Actions pour ${m.firstName} ${m.lastName}`} items={canWrite ? actions(m) : [{ label: 'Dossier et grades', onSelect: () => setOpened(m) }]} />
                   </div>
                 </li>
               ))}
@@ -141,18 +155,19 @@ export function Members({ role }: { role: Role }) {
             <div className="table-card max-sm:hidden">
               <div className="overflow-x-auto">
                 <table className="data-table">
-                  <thead><tr>{['Nom complet', 'Téléphone', 'Tél. tuteur', 'Grade', 'Statut', 'Adhésion'].map((h) => <th key={h}>{h}</th>)}<th className="text-right print:hidden">Actions</th></tr></thead>
+                  <thead><tr>{['Nom complet', 'Téléphone', 'Tél. tuteur', 'Grade', 'Statut', 'Adhésion', ...(canInvite ? ['Compte'] : [])].map((h) => <th key={h}>{h}</th>)}<th className="text-right print:hidden">Actions</th></tr></thead>
                   <tbody>
                     {rows.map((m) => (
                       <tr key={m.id}>
-                        <td>{m.firstName} {m.lastName}</td>
+                        <td><button type="button" className="font-semibold hover:underline" onClick={() => setOpened(m)}>{m.firstName} {m.lastName}</button></td>
                         <td>{m.phone || '—'}</td><td>{m.guardianPhone || '—'}</td>
                         <td>{m.grade ? <Badge tone="neutral">{m.grade}</Badge> : '—'}</td>
                         <td><Badge tone={m.status === 'active' ? 'success' : m.status === 'new' ? 'info' : m.status === 'suspended' ? 'pending' : 'neutral'}>{statusLabels[m.status]}</Badge></td>
                         <td>{date(m.joinedOn)}</td>
+                    {canInvite && <td><Badge tone={m.activated ? 'success' : m.userId ? 'pending' : 'neutral'}>{accountLabels[accountState(m)]}</Badge></td>}
                         <td className="text-right print:hidden">
                           {m.status === 'new' && m.phone && <a className="mr-3 font-semibold text-ink" target="_blank" rel="noopener noreferrer" href={whatsappLink(m.phone, `Bonjour ${m.firstName}, bienvenue au club Vovinam UGB.`)}>WhatsApp</a>}
-                          {canWrite && <RowMenu label={`Actions pour ${m.firstName} ${m.lastName}`} items={actions(m)} />}
+                          <RowMenu label={`Actions pour ${m.firstName} ${m.lastName}`} items={canWrite ? actions(m) : [{ label: 'Dossier et grades', onSelect: () => setOpened(m) }]} />
                         </td>
                       </tr>
                     ))}
@@ -165,6 +180,7 @@ export function Members({ role }: { role: Role }) {
           )}
         </Paginated>
       )}
+      {opened && <MemberFile member={opened} role={role} onClose={() => { setOpened(null); reload(); }} />}
       {editing && (
         <Modal title={current ? 'Modifier le membre' : 'Nouveau membre'} subtitle="Les champs marqués d’un * sont obligatoires." onClose={() => { setEditing(null); setFailure(''); }}>
           <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">

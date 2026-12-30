@@ -39,7 +39,11 @@ DO $$ BEGIN
     RAISE EXCEPTION 'ÉCHEC : le visiteur lit les paiements';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
-  INSERT INTO access_requests (first_name, last_name, email) VALUES ('A', 'B', 'a@test.local');
+  BEGIN
+    INSERT INTO access_requests (first_name, last_name, email) VALUES ('A', 'B', 'a@test.local');
+    RAISE EXCEPTION 'ÉCHEC : le visiteur écrit les demandes en direct';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
   INSERT INTO orders (campaign_id, first_name, last_name, phone, size, quantity, unit_price)
     VALUES ('30000000-0000-0000-0000-000000000001', 'A', 'B', '77', 'M', 1, 1);
 END $$;

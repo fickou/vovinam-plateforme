@@ -8,32 +8,20 @@ import { drawCard, drawDocument } from './documentCanvas';
 import { build, defaults, fields, kinds, personal, type Kind, type Values } from './documentTemplates';
 
 const fetchAll = async () => {
-  const [members, settings] = await Promise.all([services.members.list(), services.settings.get()]);
-  return { members, wave: settings.waveNumber ? `${settings.waveHolder} · ${settings.waveNumber}` : '' };
+  const [members, settings, texts] = await Promise.all([services.members.list(), services.settings.get(), services.documents.load()]);
+  return { members, texts, wave: settings.waveNumber ? `${settings.waveHolder} · ${settings.waveNumber}` : '' };
 };
 
-// les textes saisis restent sur cet appareil ; les champs d'une personne ne sont pas mémorisés
-const KEY = 'vovinam-documents';
-function saved(): Partial<Record<Kind, Values>> {
-  try { return JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { return {}; }
-}
-function remember(all: Partial<Record<Kind, Values>>) {
-  try {
-    const clean = Object.fromEntries(Object.entries(all).map(([kind, values]) =>
-      [kind, Object.fromEntries(Object.entries(values).filter(([k]) => !personal.includes(k)))]));
-    localStorage.setItem(KEY, JSON.stringify(clean));
-  } catch { /* stockage indisponible */ }
-}
-
 export function Documents() {
-  const { data, error, reload } = useLoad(fetchAll);
+  const { data, error, reload } = useLoad(fetchAll, false);
   const [kind, setKind] = useState<Kind>('Carte d’accès');
-  const [all, setAll] = useState(saved);
+  const [all, setAll] = useState<Partial<Record<Kind, Values>>>({});
+  const [status, setStatus] = useState('');
   const [logo, setLogo] = useState<HTMLImageElement | null>(null);
   const [fonts, setFonts] = useState(false);
   const [tooLong, setTooLong] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const values: Values = { ...defaults(kind), ...all[kind] };
+  const values: Values = { ...defaults(kind), ...data?.texts[kind], ...all[kind] };
   const card = kind === 'Carte d’accès';
 
   useEffect(() => {
@@ -51,11 +39,17 @@ export function Documents() {
   if (error) return <StateView title={error} action={<Button onClick={reload}>Réessayer</Button>} />;
   if (!data) return <StateView title="Chargement…" />;
 
-  const update = (patch: Values) => setAll((previous) => {
-    const next = { ...previous, [kind]: { ...previous[kind], ...patch } };
-    remember(next);
-    return next;
-  });
+  const update = (patch: Values) => { setStatus(''); setAll((p) => ({ ...p, [kind]: { ...p[kind], ...patch } })); };
+  // les champs d'une personne ne sont jamais enregistrés
+  const share = async (content: Values) => {
+    try {
+      await services.documents.save(kind, Object.fromEntries(Object.entries(content).filter(([k]) => !personal.includes(k))));
+      setStatus('Textes enregistrés pour tous les responsables.');
+      reload();
+    } catch (e) {
+      setStatus((e as { message: string }).message);
+    }
+  };
   const fill = (id: string) => {
     const m = data.members.find((x) => x.id === id);
     if (m) update({ firstName: m.firstName, lastName: m.lastName, grade: m.grade || '—', number: m.memberNumber });
@@ -97,8 +91,11 @@ export function Documents() {
               {field.hint && <span className="mt-1 block text-xs font-normal text-ink-muted">{field.hint}</span>}
             </Label>
           ))}
-          <Button variant="outline" onClick={() => { if (window.confirm('Revenir au texte d’exemple ?')) setAll((p) => { const next = { ...p }; delete next[kind]; remember(next); return next; }); }}>Rétablir le texte d’exemple</Button>
-          <p className="text-xs text-ink-muted">Les textes sont conservés sur cet appareil uniquement.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => share(values)}>Enregistrer pour tous</Button>
+            <Button variant="outline" onClick={() => { if (window.confirm('Revenir au texte d’exemple pour tous ?')) { setAll((p) => ({ ...p, [kind]: {} })); share(defaults(kind)); } }}>Rétablir l’exemple</Button>
+          </div>
+          {status && <p role="status" className="text-sm text-ink-soft">{status}</p>}
         </Card>
         <Card className="lg:sticky lg:top-4 print:static print:border-0 print:p-0">
           <h2 className="mb-4 font-semibold print:hidden">Aperçu {card ? '(format carte)' : '(A4)'}</h2>
