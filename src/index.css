@@ -30,6 +30,9 @@
   .data-table td:first-child::before, .data-table td:empty { display: none; }
 }
 
+@page { size: A4; margin: 8mm; }
+
 @media print {
-  body { background: #fff; }
+  body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .app-main { padding: 0 !important; }
 }
