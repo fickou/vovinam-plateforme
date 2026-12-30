@@ -16,7 +16,7 @@ export function createSupabaseUsers(db: SupabaseClient): UserService {
   return {
     accounts: async () => {
       const [profiles, roles] = await Promise.all([
-        db.from('profiles').select('id,first_name,last_name,email,created_at').order('created_at'),
+        db.from('profiles').select('id,first_name,last_name,email,created_at,activated_at').order('created_at'),
         db.from('user_roles').select('user_id,role'),
       ]);
       if (profiles.error || roles.error) return fail('load', 'Chargement des comptes impossible.');
@@ -28,6 +28,7 @@ export function createSupabaseUsers(db: SupabaseClient): UserService {
       return data.map((r) => ({ id: r.id, firstName: r.first_name, lastName: r.last_name, email: r.email, phone: r.phone ?? '' }));
     },
     create: (account) => manage({ action: 'invite', ...account }),
+    resendInvite: (userId) => manage({ action: 'resend', userId }),
     approve: (requestId) => manage({ action: 'approve', requestId }),
     changeRole: async (id, role) => {
       const { data, error } = await db.from('user_roles').update({ role }).eq('user_id', id).select('user_id');

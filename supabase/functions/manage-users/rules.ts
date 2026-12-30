@@ -1,6 +1,7 @@
 export type Role = 'super_admin' | 'admin' | 'treasurer' | 'coach' | 'member';
 export type Input =
   | { action: 'approve'; requestId: string }
+  | { action: 'resend'; userId: string }
   | { action: 'invite'; email: string; firstName: string; lastName: string; role: Role };
 
 const roles: Role[] = ['super_admin', 'admin', 'treasurer', 'coach', 'member'];
@@ -18,6 +19,10 @@ export function parseInput(body: unknown): Input | null {
   if (b.action === 'approve') {
     const requestId = text(b.requestId, 36);
     return requestId && /^[0-9a-f-]{36}$/i.test(requestId) ? { action: 'approve', requestId } : null;
+  }
+  if (b.action === 'resend') {
+    const userId = text(b.userId, 36);
+    return userId && /^[0-9a-f-]{36}$/i.test(userId) ? { action: 'resend', userId } : null;
   }
   if (b.action === 'invite') {
     const email = text(b.email, 254)?.toLowerCase();

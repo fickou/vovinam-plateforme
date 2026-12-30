@@ -69,7 +69,8 @@ export function Users({ user }: { user: User }) {
       aside: <Badge tone={tone(a.role)}>{roleLabels[a.role]}</Badge>,
       lines: a.id === user.id ? [a.email, 'Votre compte : le rôle ne peut pas être modifié ici.'] : [a.email],
       actions: a.id !== user.id && roles.includes(a.role) && <>
-        <Button variant="outline" className="grow" onClick={() => { setFailure(''); setEditing(a); }}>Modifier le rôle</Button>
+        {a.activated === false && <Button variant="outline" className="grow" onClick={() => run(() => services.users.resendInvite(a.id), 'Nouveau lien envoyé.')}>Renvoyer le lien</Button>}
+    <Button variant="outline" className="grow" onClick={() => { setFailure(''); setEditing(a); }}>Modifier le rôle</Button>
         {a.role !== 'member' && <button type="button" aria-label="Révoquer le rôle" onClick={() => { if (window.confirm(`${a.firstName} ${a.lastName} perdra son rôle « ${roleLabels[a.role]} ». Révoquer ?`)) run(() => services.users.changeRole(a.id, 'member'), 'Rôle révoqué.'); }}><Trash2 size={20} /></button>}
       </>,
     })) : (rows as PendingRequest[]).map((r) => ({
@@ -87,11 +88,12 @@ export function Users({ user }: { user: User }) {
                       <tbody>{(rows as Account[]).map((a) => (
                         <tr key={a.id}>
                           <td><span className="flex items-center gap-2">{a.firstName} {a.lastName}{a.id === user.id && <Badge tone="success">Vous</Badge>}</span></td>
-                          <td>{a.email}</td><td><Badge tone={tone(a.role)}>{roleLabels[a.role]}</Badge></td><td>{date(a.createdAt)}</td>
+                          <td>{a.email}{a.activated === false && <span className="block text-xs text-pending">Non activé</span>}</td><td><Badge tone={tone(a.role)}>{roleLabels[a.role]}</Badge></td><td>{date(a.createdAt)}</td>
                           <td className="text-right">
                             {a.id === user.id ? <span className="text-xs text-ink-muted">Votre compte</span> : roles.includes(a.role) && (
                               <span className="inline-flex gap-2">
-                                <Button variant="outline" onClick={() => { setFailure(''); setEditing(a); }}>Modifier le rôle</Button>
+                                {a.activated === false && <Button variant="outline" onClick={() => run(() => services.users.resendInvite(a.id), 'Nouveau lien envoyé.')}>Renvoyer le lien</Button>}
+                          <Button variant="outline" onClick={() => { setFailure(''); setEditing(a); }}>Modifier le rôle</Button>
                                 {a.role !== 'member' && <Button variant="outline" onClick={() => { if (window.confirm(`${a.firstName} ${a.lastName} perdra son rôle « ${roleLabels[a.role]} ». Révoquer ?`)) run(() => services.users.changeRole(a.id, 'member'), 'Rôle révoqué.'); }}>Révoquer</Button>}
                               </span>
                             )}

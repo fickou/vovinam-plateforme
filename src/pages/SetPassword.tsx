@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AuthLayout, Field } from '../components/AuthLayout';
 import { Button } from '../components/ui';
 import { validatePassword, type Errors } from '../auth/validation';
@@ -35,6 +35,7 @@ export function SetPassword() {
     return (
       <AuthLayout title="Lien invalide" intro="Le mot de passe n’a pas été modifié.">
         <p role="alert" className="rounded-md bg-danger-subtle p-3 text-sm text-danger">{initialLink.error}</p>
+        <Link to="/mot-de-passe-oublie" className="text-center text-sm font-semibold text-secondary">Recevoir un nouveau lien</Link>
       </AuthLayout>
     );
   }
