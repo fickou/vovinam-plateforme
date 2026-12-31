@@ -14,7 +14,7 @@ const hidden = async (db, table) => { const { data, error } = await db.from(tabl
 const anon = createClient(url, key, options);
 console.log('\nVisiteur');
 for (const table of ['profiles', 'user_roles', 'members', 'payments', 'operations', 'cotisation_lists', 'cotisation_entries', 'cotisation_expenses',
-  'reminders', 'orders', 'campaign_costs', 'access_requests', 'seasons', 'board_members', 'settings', 'events']) {
+  'reminders', 'orders', 'campaign_costs', 'access_requests', 'seasons', 'board_members', 'settings', 'grade_history', 'documents']) {
   report(await hidden(anon, table), `ne lit pas ${table}`);
 }
 const none = '00000000-0000-0000-0000-000000000000';

@@ -14,9 +14,9 @@ export const defaultContent: SiteContent = {
   about: {
     title: 'Le Vovinam, une école de vie', text: 'Texte de présentation du club.',
     pillars: [
-      { title: 'Technique', text: 'Apprentissage progressif des techniques et des enchaînements.' },
-      { title: 'Discipline', text: 'Rigueur, respect et assiduité à l’entraînement.' },
-      { title: 'Esprit de groupe', text: 'Une communauté étudiante soudée autour de la pratique.' },
+      { title: 'Mission', text: 'Former des pratiquants forts, disciplinés et utiles à leur communauté.' },
+      { title: 'Vision', text: 'Faire du Vovinam un art martial reconnu et accessible à l’Université Gaston Berger.' },
+      { title: 'Valeurs', text: 'Respect, discipline, persévérance et solidarité.' },
     ],
   },
   philosophy: { quote: 'Être fort pour être utile !', principles: range(10, (i) => `Principe fondateur n°${i}`) },

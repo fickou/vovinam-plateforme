@@ -2,7 +2,7 @@ export interface Item { title: string; text: string }
 export interface Slot { day: string; hours: string; place: string }
 
 export interface SiteContent {
-  hero: { badge: string; title: string; subtitle: string; primaryLabel: string; primaryLink: string; secondaryLabel: string; secondaryLink: string; image: string };
+  hero: { badge: string; title: string; subtitle: string; primaryLabel: string; primaryLink: string; secondaryLabel: string; secondaryLink: string; image: string; slides?: string[] };
   stats: { value: string; label: string }[];
   about: { title: string; text: string; pillars: Item[] };
   philosophy: { quote: string; principles: string[] };
