@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { SiteContent } from '../services/site.types';
 
 const eyebrow = 'mb-4 text-[11px] font-semibold uppercase tracking-widest text-[#8a6a10]';
@@ -39,27 +38,5 @@ export function Testimonials({ items }: { items: SiteContent['testimonials'] }) 
         </ul>
       </div>
     </section>
-  );
-}
-
-/** La carte ne se charge qu'à la demande : moins de données, et rien envoyé à Google avant le clic. */
-export function PlaceMap({ place }: { place: string }) {
-  const [shown, setShown] = useState(false);
-  if (!place.trim()) return null;
-  const query = encodeURIComponent(place);
-  return (
-    <div className="mx-auto max-w-6xl px-5 pb-16">
-      {shown ? (
-        <iframe title={`Carte : ${place}`} src={`https://www.google.com/maps?q=${query}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
-          className="h-80 w-full rounded-xl border border-line" />
-      ) : (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-line bg-vitrine-tint p-8 text-center">
-          <p className="font-display text-2xl">Lieu d’entraînement</p>
-          <p className="text-sm text-ink-soft">{place}</p>
-          <button type="button" className="rounded-md bg-vitrine-deep px-5 py-3 text-sm font-semibold text-white" onClick={() => setShown(true)}>Afficher la carte</button>
-        </div>
-      )}
-      <p className="mt-3 text-center text-sm"><a className="text-secondary underline" href={`https://www.google.com/maps/search/?api=1&query=${query}`} target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps</a></p>
-    </div>
   );
 }

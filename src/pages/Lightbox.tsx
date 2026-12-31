@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Photo } from '../services/site.types';
 
 /** P01 « Lightbox galerie » : photo agrandie, flèches et vignettes. */
@@ -22,11 +23,11 @@ export function Lightbox({ photos, start, onClose }: { photos: Photo[]; start: n
           <button type="button" onClick={onClose} className="rounded-md border border-line-strong px-4 py-2 text-sm font-semibold">Fermer</button>
         </div>
         <div className="flex min-h-0 flex-1 items-center justify-center gap-2 md:gap-6">
-          <button type="button" aria-label="Photo précédente" className={arrow} onClick={() => move(-1)}>‹</button>
+          <button type="button" aria-label="Photo précédente" className={arrow} onClick={() => move(-1)}><ChevronLeft aria-hidden="true" /></button>
           <div className="flex h-full min-w-0 flex-1 items-center justify-center">
             <img src={photo.image || '/logo.png'} alt={photo.title} className="max-h-full max-w-full rounded-lg object-contain shadow-lg" />
           </div>
-          <button type="button" aria-label="Photo suivante" className={arrow} onClick={() => move(1)}>›</button>
+          <button type="button" aria-label="Photo suivante" className={arrow} onClick={() => move(1)}><ChevronRight aria-hidden="true" /></button>
         </div>
         <p className="text-center font-display text-lg">{photo.title}</p>
         <div className="flex gap-2 overflow-x-auto py-1">

@@ -10,7 +10,8 @@ import { safeUrl } from './safeUrl';
 import { Slideshow } from './Slideshow';
 import { sortEvents } from './sortEvents';
 import { Philosophy, Schedule } from './Practice';
-import { PlaceMap, Testimonials, Word } from './Voices';
+import { Contact } from './Contact';
+import { Testimonials, Word } from './Voices';
 
 // formes de la maquette, dans l'ordre des photos (dimensions mobiles, puis ordinateur)
 const arch = (vertical: string) => `${vertical} bg-clip-border`;
@@ -86,7 +87,6 @@ export function Vitrine() {
   const news = sortEvents(events, today()).slice(0, 6);
   const links = news.length ? [sections[0], ['actualites', 'Actualités'], ...sections.slice(1)] : sections;
   const shown = photos.filter((p) => filter === 'Toutes' || p.category === filter);
-  const whatsapp = `https://wa.me/${c.contact.whatsapp.replace(/\D/g, '')}`;
 
   return (
     <div className="scroll-smooth bg-vitrine-page font-vitrine text-ink">
@@ -210,24 +210,7 @@ export function Vitrine() {
 
       <Testimonials items={c.testimonials} />
 
-      <section id="contact" className={`${wrap} grid gap-10 md:grid-cols-2`}>
-        <div className="space-y-4">
-          <div><Eyebrow>Contact</Eyebrow><h2 className="font-display text-5xl font-light md:text-7xl">Rejoignez-<span className="block text-secondary">nous</span></h2></div>
-          <p className="max-w-xs text-ink-soft">Écrivez-nous sur WhatsApp pour une première séance ou toute question.</p>
-          <a className="flex h-32 w-32 flex-col items-center justify-center rounded-full bg-brand p-3 text-center text-xs font-semibold text-white ring-4 ring-brand/20" href={whatsapp}><span aria-hidden="true" className="text-xl">↗</span>Contacter sur WhatsApp</a>
-          <p className="text-sm text-ink-soft">{c.contact.phone} · {c.contact.email}<br />{c.contact.place}</p>
-        </div>
-        <div className="divide-y divide-line">
-          {c.faq.map((f) => (
-            <details key={f.question} className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg">{f.question}<span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line-strong group-open:rotate-45">+</span></summary>
-              <p className="pt-2 text-sm text-ink-soft">{f.answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <PlaceMap place={c.contact.place} />
+      <Contact contact={c.contact} faq={c.faq} />
 
       {viewing !== null && viewing < shown.length && <Lightbox key={shown.length} photos={shown} start={viewing} onClose={() => setViewing(null)} />}
 

@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 /** Grand diaporama d'accueil. S'arrête au survol, au clavier, et si l'appareil demande moins d'animations. */
 export function Slideshow({ images, children }: { images: string[]; children: ReactNode }) {
@@ -25,8 +26,8 @@ export function Slideshow({ images, children }: { images: string[]; children: Re
       <div className="relative mx-auto w-full max-w-6xl px-5 pb-16 pt-24 text-white md:px-16">{children}</div>
       {images.length > 1 && (
         <>
-          <button type="button" aria-label="Image précédente" className={`${arrow} left-3`} onClick={() => move(-1)}>‹</button>
-          <button type="button" aria-label="Image suivante" className={`${arrow} right-3`} onClick={() => move(1)}>›</button>
+          <button type="button" aria-label="Image précédente" className={`${arrow} left-3`} onClick={() => move(-1)}><ChevronLeft aria-hidden="true" /></button>
+          <button type="button" aria-label="Image suivante" className={`${arrow} right-3`} onClick={() => move(1)}><ChevronRight aria-hidden="true" /></button>
           <div className="absolute bottom-5 left-0 right-0 flex justify-center gap-2">
             {images.map((src, i) => <button key={src} type="button" aria-label={`Image ${i + 1}`} aria-current={i === current}
               className={`h-2.5 rounded-full transition-all ${i === current ? 'w-7 bg-vitrine-gold' : 'w-2.5 bg-white/60'}`} onClick={() => setIndex(i)} />)}
