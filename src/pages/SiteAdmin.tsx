@@ -12,10 +12,10 @@ type Key = keyof SiteContent;
 const tabs: { name: string; keys: Key[] }[] = [
   { name: 'Hero', keys: ['hero', 'stats'] }, { name: 'À propos', keys: ['about'] },
   { name: 'Philosophie', keys: ['philosophy'] }, { name: 'Horaires', keys: ['schedule', 'phases', 'benefits'] },
-  { name: 'Contact', keys: ['contact', 'faq'] }, { name: 'Galerie', keys: [] }, { name: 'Événements', keys: [] },
+  { name: 'Contact', keys: ['contact', 'faq'] }, { name: 'Mot & témoignages', keys: ['word', 'testimonials'] }, { name: 'Galerie', keys: [] }, { name: 'Événements', keys: [] },
 ];
 const labels: Record<string, string> = {
-  hero: 'Texte d’accueil', stats: 'Chiffres clés', about: 'À propos', philosophy: 'Philosophie', schedule: 'Créneaux', phases: 'Phases d’apprentissage',
+  word: 'Mot du responsable', testimonials: 'Témoignages', name: 'Nom', role: 'Fonction ou parcours', hero: 'Texte d’accueil', stats: 'Chiffres clés', about: 'À propos', philosophy: 'Philosophie', schedule: 'Créneaux', phases: 'Phases d’apprentissage',
   benefits: 'Bénéfices', contact: 'Coordonnées', faq: 'Questions fréquentes', badge: 'Badge', title: 'Titre', subtitle: 'Sous-titre',
   primaryLabel: 'Bouton principal · libellé', primaryLink: 'Bouton principal · lien', secondaryLabel: 'Bouton secondaire · libellé',
   secondaryLink: 'Bouton secondaire · lien', image: 'Image (adresse)', value: 'Valeur', label: 'Libellé', text: 'Description',
@@ -38,7 +38,7 @@ function Editor({ value, name, onChange }: { value: unknown; name: string; onCha
     );
   }
   // l'image d'accueil a son propre champ de téléversement
-  const entries = Object.entries(value as object).filter(([key]) => key !== 'image' && key !== 'slides');
+  const entries = Object.entries(value as object).filter(([key]) => key !== 'image' && key !== 'slides' && key !== 'photo');
   const list = Array.isArray(value);
   return (
     <fieldset className="grid gap-4 sm:col-span-2 sm:grid-cols-2">
@@ -202,6 +202,14 @@ export function SiteAdmin() {
             <FileBox title="Ajouter une photo" hint="JPG ou PNG, 2 Mo maximum, puis « Enregistrer les modifications »" button="Choisir une image" image=""
               onImage={(image) => { setSaved(false); setContent((c) => c && { ...c, hero: { ...c.hero, slides: [...(c.hero.slides ?? []), image] } }); }} />
           )}
+        </Card>
+      )}
+      {tab.name === 'Mot & témoignages' && (
+        <Card>
+          <h2 className="mb-3 font-semibold">Photo du responsable</h2>
+          <FileBox title="Portrait" hint="JPG ou PNG, 2 Mo maximum, puis « Enregistrer les modifications »" button="Choisir une image" image={content.word.photo}
+            onImage={(photo) => { setSaved(false); setContent((c) => c && { ...c, word: { ...c.word, photo } }); }} />
+          <p className="mt-3 text-xs text-ink-muted">Ne publiez un nom, une photo ou un témoignage qu’avec l’accord de la personne.</p>
         </Card>
       )}
       {tab.name === 'Galerie' && <Gallery />}

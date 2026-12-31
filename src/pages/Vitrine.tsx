@@ -9,6 +9,7 @@ import { date, today } from './format';
 import { safeUrl } from './safeUrl';
 import { Slideshow } from './Slideshow';
 import { sortEvents } from './sortEvents';
+import { PlaceMap, Testimonials, Word } from './Voices';
 
 // formes de la maquette, dans l'ordre des photos (dimensions mobiles, puis ordinateur)
 const arch = (vertical: string) => `${vertical} bg-clip-border`;
@@ -179,6 +180,8 @@ export function Vitrine() {
         </section>
       )}
 
+      <Word word={c.word} />
+
       <section id="philosophie" className="bg-vitrine-sand">
         <div className={wrap}>
           <div className="text-center">
@@ -234,6 +237,8 @@ export function Vitrine() {
         {shown.length > count && <div className="mt-8 text-center"><Button className="w-full sm:w-auto" variant="outline" onClick={() => setCount(count + 6)}>Afficher plus de photos</Button></div>}
       </section>
 
+      <Testimonials items={c.testimonials} />
+
       <section id="contact" className={`${wrap} grid gap-10 md:grid-cols-2`}>
         <div className="space-y-4">
           <div><Eyebrow>Contact</Eyebrow><h2 className="font-display text-5xl font-light md:text-7xl">Rejoignez-<span className="block text-secondary">nous</span></h2></div>
@@ -250,6 +255,8 @@ export function Vitrine() {
           ))}
         </div>
       </section>
+
+      <PlaceMap place={c.contact.place} />
 
       {viewing !== null && viewing < shown.length && <Lightbox key={shown.length} photos={shown} start={viewing} onClose={() => setViewing(null)} />}
 

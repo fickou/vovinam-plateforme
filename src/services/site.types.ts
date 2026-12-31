@@ -9,6 +9,8 @@ export interface SiteContent {
   schedule: Slot[];
   phases: Item[];
   benefits: string[];
+  word: { name: string; role: string; text: string; photo: string };
+  testimonials: { name: string; role: string; text: string }[];
   contact: { phone: string; whatsapp: string; email: string; place: string };
   faq: { question: string; answer: string }[];
 }

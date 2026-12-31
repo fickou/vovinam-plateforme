@@ -23,6 +23,9 @@ export const defaultContent: SiteContent = {
   schedule: ['Lundi', 'Mercredi', 'Vendredi'].map((day) => ({ day, hours: '18h00 – 20h00', place: 'Lieu d’entraînement' })),
   phases: range(4, (i) => ({ title: `Phase ${i}`, text: 'Description de la phase' })),
   benefits: range(6, (i) => `Bénéfice ${i}`),
+  // vides : ces sections n'apparaissent qu'une fois remplies dans le CMS
+  word: { name: '', role: '', text: '', photo: '' },
+  testimonials: Array.from({ length: 3 }, () => ({ name: '', role: '', text: '' })),
   contact: { phone: '77 000 00 00', whatsapp: '221770000000', email: 'contact@exemple.sn', place: 'Université Gaston Berger, Saint-Louis' },
   faq: ['Comment s’inscrire au club ?', 'Quel équipement faut-il prévoir ?', 'À partir de quel niveau peut-on commencer ?', 'Comment payer la cotisation ?']
     .map((question) => ({ question, answer: 'Réponse à la question' })),
