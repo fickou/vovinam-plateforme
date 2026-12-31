@@ -39,6 +39,7 @@ export function createMockAdmin(scenario: () => Scenario, delay: number, user: (
       if (!target || id === user()?.id || !roles.includes(target.role) || !roles.includes(role)) fail('Action non autorisée.');
       accounts = accounts.map((a) => (a.id === id ? { ...a, role } : a));
     },
+    resendInvite: async () => {},
     approve: async (id) => {
       const r = requests.find((x) => x.id === id);
       if (!allowed().length || !r) return fail('Demande introuvable.');

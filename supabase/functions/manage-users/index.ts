@@ -42,6 +42,18 @@ Deno.serve(async (req) => {
     if (data?.length === 1) await db.from('members').update({ user_id: userId }).eq('id', data[0].id);
   }
 
+  if (input.action === 'resend') {
+    const { data: profile } = await db.from('profiles').select('email,first_name,last_name,activated_at').eq('id', input.userId).maybeSingle();
+    if (!profile?.email) return fail(404, 'account', 'Compte introuvable');
+    if (profile.activated_at) return fail(400, 'activated', 'Ce compte est déjà activé');
+    const again = await invite(profile.email, profile.first_name, profile.last_name);
+    if (!again.error) return reply(200, { ok: true });
+    // invitation refusée pour un compte existant : le lien de mot de passe l'active aussi
+    const { error } = await db.auth.resetPasswordForEmail(profile.email, { redirectTo: `${site}/definir-mot-de-passe` });
+    if (error) return fail(429, 'mail', 'Envoi refusé : réessayez dans quelques minutes');
+    return reply(200, { ok: true });
+  }
+
   if (input.action === 'invite') {
     if (!canAssign(actor, input.role)) return fail(403, 'forbidden', 'Vous ne pouvez pas attribuer ce rôle');
     const { data, error } = await invite(input.email, input.firstName, input.lastName);

@@ -14,15 +14,18 @@ export const defaultContent: SiteContent = {
   about: {
     title: 'Le Vovinam, une école de vie', text: 'Texte de présentation du club.',
     pillars: [
-      { title: 'Technique', text: 'Apprentissage progressif des techniques et des enchaînements.' },
-      { title: 'Discipline', text: 'Rigueur, respect et assiduité à l’entraînement.' },
-      { title: 'Esprit de groupe', text: 'Une communauté étudiante soudée autour de la pratique.' },
+      { title: 'Mission', text: 'Former des pratiquants forts, disciplinés et utiles à leur communauté.' },
+      { title: 'Vision', text: 'Faire du Vovinam un art martial reconnu et accessible à l’Université Gaston Berger.' },
+      { title: 'Valeurs', text: 'Respect, discipline, persévérance et solidarité.' },
     ],
   },
   philosophy: { quote: 'Être fort pour être utile !', principles: range(10, (i) => `Principe fondateur n°${i}`) },
   schedule: ['Lundi', 'Mercredi', 'Vendredi'].map((day) => ({ day, hours: '18h00 – 20h00', place: 'Lieu d’entraînement' })),
   phases: range(4, (i) => ({ title: `Phase ${i}`, text: 'Description de la phase' })),
   benefits: range(6, (i) => `Bénéfice ${i}`),
+  // vides : ces sections n'apparaissent qu'une fois remplies dans le CMS
+  word: { name: '', role: '', text: '', photo: '' },
+  testimonials: Array.from({ length: 3 }, () => ({ name: '', role: '', text: '' })),
   contact: { phone: '77 000 00 00', whatsapp: '221770000000', email: 'contact@exemple.sn', place: 'Université Gaston Berger, Saint-Louis' },
   faq: ['Comment s’inscrire au club ?', 'Quel équipement faut-il prévoir ?', 'À partir de quel niveau peut-on commencer ?', 'Comment payer la cotisation ?']
     .map((question) => ({ question, answer: 'Réponse à la question' })),

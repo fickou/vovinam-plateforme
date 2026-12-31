@@ -70,7 +70,19 @@ export function Members({ role }: { role: Role }) {
     setSending(false);
     reload();
   }
+  async function resend(m: Member) {
+    if (!m.userId || !window.confirm(`Renvoyer le lien d’activation à ${m.firstName} ${m.lastName} ?`)) return;
+    setFailure('');
+    setNotice('');
+    try {
+      await services.users.resendInvite(m.userId);
+      setNotice('Nouveau lien envoyé.');
+    } catch (err) {
+      setFailure((err as { message: string }).message);
+    }
+  }
   const actions = (m: Member) => [
+    ...(canInvite && m.userId && !m.activated ? [{ label: 'Renvoyer le lien', onSelect: () => resend(m) }] : []),
     ...(canInvite && !m.userId && m.email ? [{ label: 'Envoyer l’invitation', onSelect: () => { if (window.confirm(`Envoyer l’invitation à ${m.email} ?`)) invite([m]); } }] : []),
     { label: 'Dossier et grades', onSelect: () => setOpened(m) },
     { label: 'Modifier', onSelect: () => { setFailure(''); setEditing(m); } },

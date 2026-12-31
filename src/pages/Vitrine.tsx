@@ -3,9 +3,15 @@ import { Link } from 'react-router-dom';
 import { subscribe } from '../services/live';
 import { Button, StateView } from '../components/ui';
 import { services } from '../services';
-import { categories, type Category, type Photo, type SiteContent } from '../services/site.types';
+import { categories, type Category, type ClubEvent, type Photo, type SiteContent } from '../services/site.types';
 import { Lightbox } from './Lightbox';
+import { date, today } from './format';
 import { safeUrl } from './safeUrl';
+import { Slideshow } from './Slideshow';
+import { sortEvents } from './sortEvents';
+import { Philosophy, Schedule } from './Practice';
+import { Contact } from './Contact';
+import { Testimonials, Word } from './Voices';
 
 // formes de la maquette, dans l'ordre des photos (dimensions mobiles, puis ordinateur)
 const arch = (vertical: string) => `${vertical} bg-clip-border`;
@@ -50,8 +56,14 @@ const title = 'font-display text-4xl font-light md:text-5xl';
 const Eyebrow = ({ children }: { children: string }) => <p className="mb-4 text-[11px] font-semibold uppercase tracking-widest text-[#8a6a10]">{children}</p>;
 const Stripes = () => <span aria-hidden="true" className="absolute inset-y-0 right-6 flex gap-1"><i className="w-1 bg-vitrine-gold" /><i className="w-1 bg-brand" /></span>;
 
+// un problème sur les événements ne doit pas empêcher le reste du site de s'afficher
+const fetchSite = async () => {
+  const [c, photos, events] = await Promise.all([services.site.getContent(), services.site.listPhotos(), services.site.listEvents().catch((): ClubEvent[] => [])]);
+  return { c, photos, events };
+};
+
 export function Vitrine() {
-  const [data, setData] = useState<{ c: SiteContent; photos: Photo[] } | null>(null);
+  const [data, setData] = useState<{ c: SiteContent; photos: Photo[]; events: ClubEvent[] } | null>(null);
   const [failed, setFailed] = useState(false);
   const [menu, setMenu] = useState(false);
   const [filter, setFilter] = useState<Category | 'Toutes'>('Toutes');
@@ -60,20 +72,21 @@ export function Vitrine() {
 
   const load = useCallback(() => {
     setFailed(false);
-    Promise.all([services.site.getContent(), services.site.listPhotos()])
-      .then(([c, photos]) => setData({ c, photos }))
-      .catch(() => setFailed(true));
+    fetchSite().then(setData).catch(() => setFailed(true));
   }, []);
   useEffect(load, [load]);
   useEffect(() => subscribe(() => {
-    Promise.all([services.site.getContent(), services.site.listPhotos()]).then(([c, photos]) => setData({ c, photos })).catch(() => {});
+    fetchSite().then(setData).catch(() => {});
   }), []);
 
   if (failed) return <StateView title="Le site n’a pas pu être chargé." action={<Button onClick={load}>Réessayer</Button>} />;
   if (!data) return <StateView title="Chargement…" />;
-  const { c, photos } = data;
+  const { c, photos, events } = data;
+  // images choisies pour l'accueil, sinon les dernières photos de la galerie
+  const slides = c.hero.slides?.length ? c.hero.slides : photos.filter((p) => p.image).slice(0, 4).map((p) => p.image);
+  const news = sortEvents(events, today()).slice(0, 6);
+  const links = news.length ? [sections[0], ['actualites', 'Actualités'], ...sections.slice(1)] : sections;
   const shown = photos.filter((p) => filter === 'Toutes' || p.category === filter);
-  const whatsapp = `https://wa.me/${c.contact.whatsapp.replace(/\D/g, '')}`;
 
   return (
     <div className="scroll-smooth bg-vitrine-page font-vitrine text-ink">
@@ -86,26 +99,38 @@ export function Vitrine() {
           <button type="button" className="md:hidden" aria-expanded={menu} onClick={() => setMenu(!menu)}>Menu</button>
           <nav className={`${menu ? 'flex' : 'hidden'} w-full flex-col gap-3 text-sm md:flex md:w-auto md:flex-row md:items-center md:gap-6`}>
             <a href="#accueil" className="border-b-2 border-vitrine-gold font-semibold">Accueil</a>
-            {sections.map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>{label}</a>)}
+            {links.map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setMenu(false)}>{label}</a>)}
             <Link to="/connexion" className="rounded-md bg-brand px-4 py-2 font-semibold text-white">Espace Membre</Link>
           </nav>
         </div>
       </header>
 
-      <section id="accueil" className={`${wrap} grid items-center gap-8 md:grid-cols-[3fr_2fr]`}>
-        <div className="space-y-5">
-          <p className="text-xs uppercase tracking-widest text-ink-soft">{c.hero.badge}</p>
-          <h1 className="font-display text-6xl font-light leading-none md:text-8xl">
-            <span className="block text-secondary">{c.hero.title.split(' ')[0]}</span>{c.hero.title.split(' ').slice(1).join(' ')}
-          </h1>
-          <p className="max-w-md text-ink-soft">{c.hero.subtitle}</p>
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a className="text-center rounded-md bg-brand px-5 py-3 text-sm font-semibold text-white" href={safeUrl(c.hero.primaryLink)}>{c.hero.primaryLabel}</a>
-            <a className="text-center rounded-md border border-line-strong px-5 py-3 text-sm font-semibold" href={safeUrl(c.hero.secondaryLink)}>{c.hero.secondaryLabel}</a>
+      {slides.length > 0 ? (
+        <Slideshow images={slides}>
+          <p className="text-xs uppercase tracking-widest text-white/80">{c.hero.badge}</p>
+          <h1 className="mt-3 max-w-3xl font-display text-5xl font-light leading-tight md:text-7xl">{c.hero.title}</h1>
+          <p className="mt-4 max-w-xl text-white/90">{c.hero.subtitle}</p>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <a className="rounded-md bg-brand px-5 py-3 text-center text-sm font-semibold text-white" href={safeUrl(c.hero.primaryLink)}>{c.hero.primaryLabel}</a>
+            <a className="rounded-md border border-white/70 px-5 py-3 text-center text-sm font-semibold" href={safeUrl(c.hero.secondaryLink)}>{c.hero.secondaryLabel}</a>
           </div>
-        </div>
-        <img src={c.hero.image || '/logo.png'} alt="Logo du club" className="mx-auto w-full max-w-lg md:max-w-2xl h-auto" />
-      </section>
+        </Slideshow>
+      ) : (
+        <section id="accueil" className={`${wrap} grid items-center gap-8 md:grid-cols-[3fr_2fr]`}>
+          <div className="space-y-5">
+            <p className="text-xs uppercase tracking-widest text-ink-soft">{c.hero.badge}</p>
+            <h1 className="font-display text-6xl font-light leading-none md:text-8xl">
+              <span className="block text-secondary">{c.hero.title.split(' ')[0]}</span>{c.hero.title.split(' ').slice(1).join(' ')}
+            </h1>
+            <p className="max-w-md text-ink-soft">{c.hero.subtitle}</p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <a className="text-center rounded-md bg-brand px-5 py-3 text-sm font-semibold text-white" href={safeUrl(c.hero.primaryLink)}>{c.hero.primaryLabel}</a>
+              <a className="text-center rounded-md border border-line-strong px-5 py-3 text-sm font-semibold" href={safeUrl(c.hero.secondaryLink)}>{c.hero.secondaryLabel}</a>
+            </div>
+          </div>
+          <img src={c.hero.image || '/logo.png'} alt="Logo du club" className="mx-auto w-full max-w-lg md:max-w-2xl h-auto" />
+        </section>
+      )}
 
       <div className="relative bg-vitrine-deep text-white">
         <Stripes />
@@ -119,53 +144,48 @@ export function Vitrine() {
       </div>
 
       <section id="apropos" className="bg-raised">
-        <div className={`${wrap} grid gap-8 md:grid-cols-2`}>
-          <div className="space-y-4"><div><Eyebrow>À propos</Eyebrow>
-            <h2 className={title}>{c.about.title.split(' une ')[0]}{c.about.title.includes(' une ') && <> une <span className="text-secondary">{c.about.title.split(' une ')[1]}</span></>}</h2></div><p className="text-ink-soft">{c.about.text}</p></div>
-          <ol className="divide-y divide-line">
-            {c.about.pillars.map((p, i) => (
-              <li key={p.title} className="grid grid-cols-[2rem_1fr] gap-x-3 py-4">
-                <span className="font-display text-2xl text-vitrine-gold">{'I'.repeat(i + 1)}</span>
-                <div><h3 className="font-display text-xl">{p.title}</h3><p className="text-sm text-ink-soft">{p.text}</p></div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section id="philosophie" className="bg-vitrine-sand">
         <div className={wrap}>
-          <div className="text-center">
-            <Eyebrow>Philosophie</Eyebrow>
-            <p aria-hidden="true" className="font-display text-6xl leading-none text-vitrine-gold">“</p>
-            <blockquote className="font-display text-3xl font-light">{c.philosophy.quote}</blockquote>
+          <div className="mx-auto max-w-2xl text-center"><Eyebrow>À propos</Eyebrow>
+            <h2 className={title}>{c.about.title}</h2>
+            <p className="mt-4 text-ink-soft">{c.about.text}</p>
           </div>
-          <ol className="mt-14 grid grid-cols-2 gap-y-6 sm:grid-cols-5 lg:grid-cols-10">
-            {c.philosophy.principles.map((p, i) => (
-              <li key={i} className="border-l border-t border-line-strong/60 px-2 pt-3">
-                <span className="font-display text-2xl text-vitrine-gold">{String(i + 1).padStart(2, '0')}</span>
-                <p className="text-sm">{p}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section id="horaires" className="bg-vitrine-tint">
-        <div className={wrap}>
-          <Eyebrow>Horaires</Eyebrow>
-          <h2 className={title}>Venez vous <span className="text-secondary">entraîner</span></h2>
-          <ul className="mt-8 grid gap-y-8 md:grid-cols-3 md:divide-x md:divide-line-strong/60">
-            {c.schedule.map((s, i) => (
-              <li key={i} className="md:px-6 md:first:pl-0">
-                <span aria-hidden="true" className="mb-4 block h-0.5 w-8 bg-brand" />
-                <h3 className="font-display text-4xl font-light">{s.day}</h3>
-                <p className="mt-2 font-semibold">{s.hours}</p><p className="text-sm text-ink-soft">{s.place}</p>
+          <ul className="mt-10 grid gap-5 md:grid-cols-3">
+            {c.about.pillars.map((p, i) => (
+              <li key={`${p.title}-${i}`} className="rounded-xl border border-line bg-vitrine-page p-6 text-center shadow-sm">
+                <span aria-hidden="true" className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-vitrine-deep font-display text-2xl text-vitrine-gold">{'I'.repeat(i + 1)}</span>
+                <h3 className="font-display text-2xl">{p.title}</h3>
+                <p className="mt-2 text-sm text-ink-soft">{p.text}</p>
               </li>
             ))}
           </ul>
         </div>
       </section>
+
+      {news.length > 0 && (
+        <section id="actualites" className={wrap}>
+          <Eyebrow>Actualités</Eyebrow>
+          <h2 className={title}>La vie du <span className="text-secondary">club</span></h2>
+          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {news.map((ev) => (
+              <li key={ev.id} className="flex flex-col overflow-hidden rounded-xl border border-line bg-raised shadow-sm">
+                {ev.images[0] ? <img src={ev.images[0]} alt="" loading="lazy" className="h-44 w-full object-cover" />
+                  : <div className="flex h-44 items-center justify-center bg-vitrine-sand"><img src="/logo.png" alt="" className="h-24 w-24" /></div>}
+                <div className="space-y-2 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#8a6a10]">{ev.date >= today() ? 'À venir · ' : ''}{date(ev.date)}</p>
+                  <h3 className="font-display text-xl">{ev.title}</h3>
+                  {ev.description && <p className="line-clamp-4 text-sm text-ink-soft">{ev.description}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <Word word={c.word} />
+
+      <Philosophy philosophy={c.philosophy} />
+
+      <Schedule slots={c.schedule} />
 
       <section id="galerie" className={wrap}>
         <Eyebrow>Galerie</Eyebrow>
@@ -188,22 +208,9 @@ export function Vitrine() {
         {shown.length > count && <div className="mt-8 text-center"><Button className="w-full sm:w-auto" variant="outline" onClick={() => setCount(count + 6)}>Afficher plus de photos</Button></div>}
       </section>
 
-      <section id="contact" className={`${wrap} grid gap-10 md:grid-cols-2`}>
-        <div className="space-y-4">
-          <div><Eyebrow>Contact</Eyebrow><h2 className="font-display text-5xl font-light md:text-7xl">Rejoignez-<span className="block text-secondary">nous</span></h2></div>
-          <p className="max-w-xs text-ink-soft">Écrivez-nous sur WhatsApp pour une première séance ou toute question.</p>
-          <a className="flex h-32 w-32 flex-col items-center justify-center rounded-full bg-brand p-3 text-center text-xs font-semibold text-white ring-4 ring-brand/20" href={whatsapp}><span aria-hidden="true" className="text-xl">↗</span>Contacter sur WhatsApp</a>
-          <p className="text-sm text-ink-soft">{c.contact.phone} · {c.contact.email}<br />{c.contact.place}</p>
-        </div>
-        <div className="divide-y divide-line">
-          {c.faq.map((f) => (
-            <details key={f.question} className="group py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg">{f.question}<span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line-strong group-open:rotate-45">+</span></summary>
-              <p className="pt-2 text-sm text-ink-soft">{f.answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      <Testimonials items={c.testimonials} />
+
+      <Contact contact={c.contact} faq={c.faq} />
 
       {viewing !== null && viewing < shown.length && <Lightbox key={shown.length} photos={shown} start={viewing} onClose={() => setViewing(null)} />}
 

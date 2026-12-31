@@ -17,9 +17,11 @@ export function createSupabaseSite(db: SupabaseClient): SiteService {
       return { ...defaultContent, ...Object.fromEntries(data.map((row) => [row.section, row.content])) } as SiteContent;
     },
     saveContent: async (content) => {
-      const hero = content.hero.image.startsWith('data:')
-        ? { ...content.hero, image: url(await upload(db, 'media', content.hero.image)) } : content.hero;
-      const rows = Object.entries({ ...content, hero }).map(([section, value]) => ({ section, content: value }));
+      // les images nouvellement choisies sont envoyées, leurs adresses remplacent les données
+      const store = async (image: string) => (image.startsWith('data:') ? url(await upload(db, 'media', image)) : image);
+      const hero = { ...content.hero, image: await store(content.hero.image), slides: await Promise.all((content.hero.slides ?? []).map(store)) };
+      const word = { ...content.word, photo: await store(content.word.photo) };
+      const rows = Object.entries({ ...content, hero, word }).map(([section, value]) => ({ section, content: value }));
       check(await db.from('site_content').upsert(rows).select('section'));
     },
     listPhotos: async () => {
