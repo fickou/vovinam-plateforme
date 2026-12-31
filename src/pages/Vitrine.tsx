@@ -9,6 +9,7 @@ import { date, today } from './format';
 import { safeUrl } from './safeUrl';
 import { Slideshow } from './Slideshow';
 import { sortEvents } from './sortEvents';
+import { Philosophy, Schedule } from './Practice';
 import { PlaceMap, Testimonials, Word } from './Voices';
 
 // formes de la maquette, dans l'ordre des photos (dimensions mobiles, puis ordinateur)
@@ -182,39 +183,9 @@ export function Vitrine() {
 
       <Word word={c.word} />
 
-      <section id="philosophie" className="bg-vitrine-sand">
-        <div className={wrap}>
-          <div className="text-center">
-            <Eyebrow>Philosophie</Eyebrow>
-            <p aria-hidden="true" className="font-display text-6xl leading-none text-vitrine-gold">“</p>
-            <blockquote className="font-display text-3xl font-light">{c.philosophy.quote}</blockquote>
-          </div>
-          <ol className="mt-14 grid grid-cols-2 gap-y-6 sm:grid-cols-5 lg:grid-cols-10">
-            {c.philosophy.principles.map((p, i) => (
-              <li key={i} className="border-l border-t border-line-strong/60 px-2 pt-3">
-                <span className="font-display text-2xl text-vitrine-gold">{String(i + 1).padStart(2, '0')}</span>
-                <p className="text-sm">{p}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <Philosophy philosophy={c.philosophy} />
 
-      <section id="horaires" className="bg-vitrine-tint">
-        <div className={wrap}>
-          <Eyebrow>Horaires</Eyebrow>
-          <h2 className={title}>Venez vous <span className="text-secondary">entraîner</span></h2>
-          <ul className="mt-8 grid gap-y-8 md:grid-cols-3 md:divide-x md:divide-line-strong/60">
-            {c.schedule.map((s, i) => (
-              <li key={i} className="md:px-6 md:first:pl-0">
-                <span aria-hidden="true" className="mb-4 block h-0.5 w-8 bg-brand" />
-                <h3 className="font-display text-4xl font-light">{s.day}</h3>
-                <p className="mt-2 font-semibold">{s.hours}</p><p className="text-sm text-ink-soft">{s.place}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      <Schedule slots={c.schedule} />
 
       <section id="galerie" className={wrap}>
         <Eyebrow>Galerie</Eyebrow>
