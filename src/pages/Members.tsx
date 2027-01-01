@@ -42,7 +42,7 @@ export function Members({ role }: { role: Role }) {
     const form = new FormData(e.currentTarget);
     const text = (k: string) => String(form.get(k) ?? '').trim();
     const member: NewMember = {
-      firstName: text('firstName'), lastName: text('lastName'), phone: text('phone'), guardianPhone: text('guardianPhone'),
+      firstName: text('firstName'), lastName: text('lastName'), phone: text('phone'), guardianPhone: text('guardianPhone'), guardianName: text('guardianName'),
       email: text('email'), birthDate: text('birthDate'), grade: text('grade'), joinedOn: text('joinedOn'), status: text('status') as Member['status'],
     };
     if (!member.firstName || !member.lastName) return setFailure('Le prénom et le nom sont obligatoires.');
@@ -197,7 +197,7 @@ export function Members({ role }: { role: Role }) {
         <Modal title={current ? 'Modifier le membre' : 'Nouveau membre'} subtitle="Les champs marqués d’un * sont obligatoires." onClose={() => { setEditing(null); setFailure(''); }}>
           <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
             {field('firstName', 'Prénom *')}{field('lastName', 'Nom *')}
-            {field('phone', 'Téléphone', 'tel')}{field('guardianPhone', 'Téléphone du tuteur', 'tel')}
+            {field('phone', 'Téléphone', 'tel')}{field('guardianPhone', 'Téléphone du tuteur', 'tel')}{field('guardianName', 'Nom du tuteur (ex. Madame Diop)')}
             {field('email', 'Email', 'email')}{field('birthDate', 'Date de naissance', 'date')}
             {field('grade', 'Grade / ceinture')}
             <Label text="Statut *">
