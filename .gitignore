@@ -6,3 +6,8 @@ dist
 .vscode
 
 .env.reprise
+.env.test
+.env.production
+.sql
+.claude
+
