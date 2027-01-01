@@ -11,6 +11,7 @@ import { Slideshow } from './Slideshow';
 import { sortEvents } from './sortEvents';
 import { Philosophy, Schedule } from './Practice';
 import { Contact } from './Contact';
+import { Footer } from './Footer';
 import { Testimonials, Word } from './Voices';
 
 // formes de la maquette, dans l'ordre des photos (dimensions mobiles, puis ordinateur)
@@ -214,13 +215,7 @@ export function Vitrine() {
 
       {viewing !== null && viewing < shown.length && <Lightbox key={shown.length} photos={shown} start={viewing} onClose={() => setViewing(null)} />}
 
-      <footer className="relative bg-vitrine-deep px-5 py-10 text-white">
-        <Stripes />
-        <div className="mx-auto max-w-6xl">
-          <p className="flex items-center gap-3 font-display text-4xl font-light"><img src="/logo.png" alt="" width={44} height={44} />Vovinam <span className="text-vitrine-gold">UGB</span></p>
-          <div className="mt-8 flex flex-wrap justify-between gap-3 border-t border-white/15 pt-4 text-xs text-white/80"><p>© Vovinam Viet Vo Dao Club UGB</p><p>{c.contact.place}</p></div>
-        </div>
-      </footer>
+      <Footer links={links} schedule={c.schedule} contact={c.contact} />
     </div>
   );
 }
