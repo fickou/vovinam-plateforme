@@ -7,8 +7,12 @@ const member = { id: 'm', status: 'active' } as Member;
 const paid = { id: 'p', memberId: 'm', seasonId: 's', type: 'monthly' as const, month: 12, amount: 1000, method: 'cash' as const, date: '2026-12-10', status: 'validated' as const, proof: '', notes: '' };
 
 describe('calculs', () => {
-  it('compte les retards jusqu’au mois courant', () => {
-    expect(lateMembers([member], season, [paid], '2027-01-15')[0]).toMatchObject({ months: [1], amount: 3000 });
+  it('réclame le mois courant à partir du 20', () => {
+    expect(lateMembers([member], season, [paid], '2027-01-19')[0]).toMatchObject({ months: [], amount: 2000 });
+    expect(lateMembers([member], season, [paid], '2027-01-20')[0]).toMatchObject({ months: [1], amount: 3000 });
+  });
+  it('ne réclame que décembre le 1er janvier', () => {
+    expect(lateMembers([member], season, [], '2027-01-01')[0]).toMatchObject({ months: [12], amount: 3000 });
   });
   it('ne réclame rien avant la saison', () => expect(lateMembers([member], season, [], '2026-11-30')).toEqual([]));
   it('ignore les paiements en attente dans le bilan', () => {

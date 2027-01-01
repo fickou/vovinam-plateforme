@@ -4,10 +4,22 @@ import type { Season } from './club.types';
 import type { Operation, Payment } from './finance.types';
 import { seasonMonths } from '../pages/format';
 
+/** Un mois n'est réclamé qu'à partir du 20 ; avant, on s'arrête au mois précédent. */
+export function dueMonths(season: Season, today: string): number[] {
+  let year = Number(today.slice(0, 4));
+  let month = Number(today.slice(5, 7));
+  if (Number(today.slice(8, 10)) < 20) {
+    month -= 1;
+    if (month === 0) { month = 12; year -= 1; }
+  }
+  let last = `${year}-${String(month).padStart(2, '0')}`;
+  if (last > season.end.slice(0, 7)) last = season.end.slice(0, 7);
+  return last < season.start.slice(0, 7) ? [] : seasonMonths(season.start, `${last}-01`);
+}
+
 export function lateMembers(members: Member[], season: Season, payments: Payment[], today: string) {
   if (today < season.start) return [];
-  const until = today.slice(0, 7) > season.end.slice(0, 7) ? season.end : today;
-  const due = seasonMonths(season.start, until);
+  const due = dueMonths(season, today);
   return members.filter((m) => m.status === 'active' || m.status === 'new').flatMap((member) => {
     const paid = payments.filter((p) => p.memberId === member.id && p.seasonId === season.id && p.status === 'validated');
     const registration = !paid.some((p) => p.type === 'registration');
