@@ -4,10 +4,8 @@ dist
 .env.local
 .github
 .vscode
-
 .env.reprise
 .env.test
 .env.production
-.sql
+*.sql
 .claude
-
