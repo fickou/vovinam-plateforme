@@ -42,6 +42,24 @@ Deno.serve(async (req) => {
     if (data?.length === 1) await db.from('members').update({ user_id: userId }).eq('id', data[0].id);
   }
 
+  /** Après approbation, la personne doit figurer parmi les membres. Renvoie un avertissement éventuel. */
+  async function ensureMember(userId: string, email: string, request: { first_name: string; last_name: string; phone: string | null }): Promise<string | undefined> {
+    const pattern = (value: string) => value.trim().replace(/[\\%_]/g, '\\$&');
+    const linked = await db.from('members').select('id').eq('user_id', userId).limit(1);
+    if (linked.data?.length) return;
+    const sameEmail = await db.from('members').select('id').ilike('email', pattern(email)).limit(1);
+    if (sameEmail.data?.length) return 'Une fiche porte déjà cette adresse mais n’a pas été reliée : vérifiez-la dans Membres.';
+    // les fiches importées n'ont souvent pas d'adresse : on ne crée pas de doublon et on ne relie pas sur le seul nom
+    const namesake = await db.from('members').select('id').is('user_id', null)
+      .ilike('first_name', pattern(request.first_name)).ilike('last_name', pattern(request.last_name)).limit(1);
+    if (namesake.data?.length) return 'Une fiche au même nom existe déjà : si c’est la même personne, saisissez son e-mail sur cette fiche pour la relier.';
+    const { error } = await db.from('members').insert({
+      user_id: userId, first_name: request.first_name, last_name: request.last_name, email, phone: request.phone,
+      status: 'new', joined_on: new Date().toISOString().slice(0, 10),
+    });
+    if (error) return 'Compte invité, mais la fiche n’a pas été créée : ajoutez-la dans Membres.';
+  }
+
   if (input.action === 'resend') {
     const { data: profile } = await db.from('profiles').select('email,first_name,last_name,activated_at').eq('id', input.userId).maybeSingle();
     if (!profile?.email) return fail(404, 'account', 'Compte introuvable');
@@ -77,6 +95,7 @@ Deno.serve(async (req) => {
     await db.from('access_requests').update({ status: 'pending', handled_by: null, handled_at: null }).eq('id', request.id);
     return fail(400, 'invite', error?.message ?? 'Invitation impossible');
   }
-  await linkMember(data.user.id, request.email.trim().toLowerCase());
-  return reply(200, { ok: true });
+  const email = request.email.trim().toLowerCase();
+  await linkMember(data.user.id, email);
+  return reply(200, { ok: true, notice: await ensureMember(data.user.id, email, request) });
 });

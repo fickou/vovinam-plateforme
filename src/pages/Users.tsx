@@ -29,6 +29,12 @@ export function Users({ user }: { user: User }) {
   if (!data) return <StateView title="Chargement…" />;
   const current = editing && editing !== 'new' ? editing : null;
 
+  async function approve(id: string) {
+    let warning: string | undefined;
+    await run(async () => { warning = await services.users.approve(id); }, 'Demande approuvée.');
+    if (warning) setNotice(`Demande approuvée. ${warning}`);
+  }
+
   async function run(action: () => Promise<void>, message = '') {
     try {
       await action();
@@ -76,7 +82,7 @@ export function Users({ user }: { user: User }) {
     })) : (rows as PendingRequest[]).map((r) => ({
       key: r.id, title: `${r.firstName} ${r.lastName}`, lines: [r.email, r.phone || '—'],
       actions: <>
-        <Button className="grow" onClick={() => run(() => services.users.approve(r.id), 'Demande approuvée.')}>Approuver</Button>
+        <Button className="grow" onClick={() => approve(r.id)}>Approuver</Button>
         <Button variant="outline" className="grow" onClick={() => { if (window.confirm('Refuser cette demande ?')) run(() => services.users.reject(r.id), 'Demande refusée.'); }}>Refuser</Button>
       </>,
     }))} />
@@ -108,7 +114,7 @@ export function Users({ user }: { user: User }) {
                         <tr key={r.id}>
                           <td>{r.firstName} {r.lastName}</td><td>{r.email}</td><td>{r.phone || '—'}</td>
                           <td className="text-right"><span className="inline-flex gap-2">
-                            <Button onClick={() => run(() => services.users.approve(r.id), 'Demande approuvée.')}>Approuver</Button>
+                            <Button onClick={() => approve(r.id)}>Approuver</Button>
                             <Button variant="outline" onClick={() => { if (window.confirm('Refuser cette demande ?')) run(() => services.users.reject(r.id), 'Demande refusée.'); }}>Refuser</Button>
                           </span></td>
                         </tr>

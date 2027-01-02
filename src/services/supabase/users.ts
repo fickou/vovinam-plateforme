@@ -6,8 +6,8 @@ import { fail } from './client';
 export function createSupabaseUsers(db: SupabaseClient): UserService {
   /** Appelle la fonction serveur et reprend son message d'erreur. */
   async function manage(body: Record<string, unknown>) {
-    const { error } = await db.functions.invoke('manage-users', { body });
-    if (!error) return;
+    const { data, error } = await db.functions.invoke('manage-users', { body });
+    if (!error) return data as { notice?: string } | null;
     const detail = await (error as { context?: Response }).context?.json?.().catch(() => null);
     fail(detail?.code ?? 'function', detail?.message ?? 'La fonction serveur ne répond pas.');
   }
@@ -27,9 +27,9 @@ export function createSupabaseUsers(db: SupabaseClient): UserService {
       if (error) return fail('load', 'Chargement des demandes impossible.');
       return data.map((r) => ({ id: r.id, firstName: r.first_name, lastName: r.last_name, email: r.email, phone: r.phone ?? '' }));
     },
-    create: (account) => manage({ action: 'invite', ...account }),
-    resendInvite: (userId) => manage({ action: 'resend', userId }),
-    approve: (requestId) => manage({ action: 'approve', requestId }),
+    create: async (account) => { await manage({ action: 'invite', ...account }); },
+    resendInvite: async (userId) => { await manage({ action: 'resend', userId }); },
+    approve: async (requestId) => (await manage({ action: 'approve', requestId }))?.notice,
     changeRole: async (id, role) => {
       const { data, error } = await db.from('user_roles').update({ role }).eq('user_id', id).select('user_id');
       if (error || data.length === 0) forbidden();

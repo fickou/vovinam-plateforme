@@ -46,6 +46,7 @@ export function createMockAdmin(scenario: () => Scenario, delay: number, user: (
       if (exists(r.email)) fail('Un compte existe déjà avec cet email.');
       accounts = [...accounts, { id: `u${next++}`, firstName: r.firstName, lastName: r.lastName, email: r.email, role: 'member', createdAt: '2026-12-24' }];
       requests = requests.filter((x) => x.id !== id);
+      return undefined;
     },
     reject: async (id) => {
       if (!allowed().length) fail('Action non autorisée.');

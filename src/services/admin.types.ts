@@ -11,7 +11,8 @@ export interface UserService {
   changeRole(id: string, role: Role): Promise<void>;
   /** Nouveau lien d'activation pour un compte sans mot de passe. */
   resendInvite(userId: string): Promise<void>;
-  approve(requestId: string): Promise<void>;
+  /** Approuve, invite et crée la fiche membre. Renvoie un avertissement éventuel. */
+  approve(requestId: string): Promise<string | undefined>;
   reject(requestId: string): Promise<void>;
 }
 export interface SettingsService { get(): Promise<Settings>; save(settings: Settings): Promise<void> }
